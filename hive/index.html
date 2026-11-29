@@ -165,7 +165,7 @@
     </div>
   </div>
 
-  <p class="datanote" data-i18n="dataNote">2026年11月29日時点の名簿・配置データ（編集用ツールの最新配置）</p>
+  <p class="datanote" data-i18n="dataNote">2026年11月30日時点の名簿・配置データ（編集用ツールの最新配置）</p>
 
   <nav class="navlinks" id="navLinks" aria-label="関連ツール">
     <a class="navlink" href="https://2rpmdr8sgy-alt.github.io/" target="_blank" rel="noopener noreferrer">
@@ -223,7 +223,7 @@
 </main>
 <script>
 "use strict";
-/* ===== Data: TKG roster & placement, synced from the editable tool (2026-11-29) ===== */
+/* ===== Data: TKG roster & placement, synced from the editable tool (2026-11-30) ===== */
 var FRANKY_X = 565.5, FRANKY_Y = 439.5;
 var SLOT_GRID = [
 [1,-17,0],[2,-6,0],[3,-3,0],[4,0,0],[5,3,0],
@@ -241,7 +241,7 @@ var SLOT_REL = {};
 SLOT_GRID.forEach(function(s){ SLOT_REL[s[0]] = { relX:s[1], relY:s[2] }; });
 
 /* [no, name, rank, level, cp, slot(null = free placement), relX, relY, fdX, fdY]
-   Synced from the editable tool's current state, 2026-11-29 (65 members). */
+   Synced from the editable tool's current state, 2026-11-30 (65 members). */
 var MEMBERS = [
 [1,"魂天X","R3","i10",1585899979,41,3,17,4.5,2.5],
 [2,"GeoChen","R3","i10",1553367588,49,0,20,1.5,5.5],
@@ -294,7 +294,7 @@ var MEMBERS = [
 [51,"Vitolengo01","R3","i3",539175396,16,-11,6,-9.5,-8.5],
 [52,"Orange丨橙","R3","i4",537366502,56,-3,25,-1.5,10.5],
 [53,"チョミ chomi","R3","i3",530559649,13,11,3,12.5,-11.5],
-[54,"ZIZOR2000","R3","i5",486294090,37,11,14,12.5,-0.5],
+[54,"ZIZORO2000","R3","i5",486294090,37,11,14,12.5,-0.5],
 [55,"yAwA","R3","i4",454929120,43,11,17,12.5,2.5],
 [56,"General 592","R3","i3",377117157,38,-14,17,-12.5,2.5],
 [57,"Naki0612","R3","i4",363433691,63,-6,28,-4.5,13.5],
@@ -322,7 +322,7 @@ var LEVEL_ORDER = ["i10","i9","i8","i7","i6","i5","i4","i3","i2","i1","WT28","WT
 var STRINGS = {
 ja:{ viewOnly:"閲覧専用", totalCp:"総戦力", members:"メンバー", placed:function(p,u){return "配置 "+p+" / 未割り当て "+u;},
   i10Note:"工業レベル最高到達", leader:"リーダー", leaderNote:"R5・州206 TKG",
-  dataNote:"2026年11月29日時点の名簿・配置データ（編集用ツールの最新配置）", freeLabel:"自由",
+  dataNote:"2026年11月30日時点の名簿・配置データ（編集用ツールの最新配置）", freeLabel:"自由",
   freeAria:function(n,l){return n+"、自由配置、"+l;},
   navCalc:"精密部品カリキュレーターへ", navCalcSub:"目標レベルまでに必要な精密部品を計算する",
   navSched:"両取りスケジュールへ", navSchedSub:"対決×軍備の両取り窓を確認する",
@@ -340,7 +340,7 @@ ja:{ viewOnly:"閲覧専用", totalCp:"総戦力", members:"メンバー", place
   langLabel:"表示言語", relatedTools:"関連ツール", tabsLabel:"表示切り替え" },
 en:{ viewOnly:"View only", totalCp:"Total CP", members:"Members", placed:function(p,u){return "Placed "+p+" / Unassigned "+u;},
   i10Note:"Top industry level reached", leader:"Leader", leaderNote:"R5 · State 206 TKG",
-  dataNote:"Roster & placement data as of Nov 29, 2026 (latest layout from the editor)", freeLabel:"Free",
+  dataNote:"Roster & placement data as of Nov 30, 2026 (latest layout from the editor)", freeLabel:"Free",
   freeAria:function(n,l){return n+", free placement, "+l;},
   navCalc:"To Precision Parts Calculator", navCalcSub:"Calculate the precision parts needed to reach your target level",
   navSched:"To Double-Score Schedule", navSchedSub:"Check the Duel × Preparedness double-score windows",
@@ -358,7 +358,7 @@ en:{ viewOnly:"View only", totalCp:"Total CP", members:"Members", placed:functio
   langLabel:"Language", relatedTools:"Related tools", tabsLabel:"View switch" },
 ko:{ viewOnly:"열람 전용", totalCp:"총 전투력", members:"멤버", placed:function(p,u){return "배치 "+p+" / 미배정 "+u;},
   i10Note:"공업 레벨 최고 도달", leader:"리더", leaderNote:"R5 · 206주 TKG",
-  dataNote:"2026년 11월 29일 기준 명부·배치 데이터 (편집 도구의 최신 배치)", freeLabel:"자유",
+  dataNote:"2026년 11월 30일 기준 명부·배치 데이터 (편집 도구의 최신 배치)", freeLabel:"자유",
   freeAria:function(n,l){return n+", 자유 배치, "+l;},
   navCalc:"정밀 부품 계산기로", navCalcSub:"목표 레벨까지 필요한 정밀 부품 계산하기",
   navSched:"동시 획득 스케줄로", navSchedSub:"대결 × 군비 동시 획득 창 확인하기",
