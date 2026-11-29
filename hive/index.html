@@ -164,7 +164,7 @@
     </div>
   </div>
 
-  <p class="datanote" data-i18n="dataNote">2026年11月17日時点の名簿・配置データ（新配置図面）</p>
+  <p class="datanote" data-i18n="dataNote">2026年11月29日時点の名簿・配置データ（編集用ツールの最新配置）</p>
 
   <nav class="navlinks" id="navLinks" aria-label="関連ツール">
     <a class="navlink" href="https://2rpmdr8sgy-alt.github.io/" target="_blank" rel="noopener noreferrer">
@@ -222,7 +222,7 @@
 </main>
 <script>
 "use strict";
-/* ===== Data: TKG roster & placement, 2026-11-17 drawing layout (same as the editable tool) ===== */
+/* ===== Data: TKG roster & placement, synced from the editable tool (2026-11-29) ===== */
 var FRANKY_X = 565.5, FRANKY_Y = 439.5;
 var SLOT_GRID = [
 [1,-17,0],[2,-6,0],[3,-3,0],[4,0,0],[5,3,0],
@@ -239,82 +239,80 @@ var SLOT_GRID = [
 var SLOT_REL = {};
 SLOT_GRID.forEach(function(s){ SLOT_REL[s[0]] = { relX:s[1], relY:s[2] }; });
 
-/* [no, name, rank, cp, level, slot] */
+/* [no, name, rank, level, cp, slot(null = free placement), relX, relY, fdX, fdY]
+   Synced from the editable tool's current state, 2026-11-29 (65 members). */
 var MEMBERS = [
-[1,"魂天X","R3",1585899979,"i10",41],
-[2,"GeoChen","R3",1553367588,"i10",49],
-[3,"ImJokerz","R3",1438145862,"i10",35],
-[4,"乖巧宝宝BaoBao","R4",1396408712,"i10",50],
-[5,"DayOne丨日","R4",1388700359,"i10",48],
-[6,"Kotan1969","R3",1247081962,"i8",42],
-[7,"Maa84","R4",1243966917,"i10",34],
-[8,"SPICY EGG","R4",1224666802,"i10",58],
-[9,"p-hyeon","R4",1219642561,"i10",60],
-[10,"鬼鬼wi","R3",1185276584,"i10",27],
-[11,"プン子 Punko","R3",1147990287,"i6",9],
-[12,"Bachi〜バーチー","R3",1138304223,"i10",62],
-[13,"too7","R3",1134972366,"i10",28],
-[14,"라찌 Razzi","R3",1132632045,"i9",51],
-[15,"UnityXI","R3",1105332979,"i10",25],
-[16,"Thaleya Sol","R1",1098561431,"i7",64],
-[17,"皇太子 Tim","R3",1090691976,"i9",52],
-[18,"monk8","R4",1087839959,"i10",30],
-[19,"法ちゃん Nori","R4",1069453191,"i10",26],
-[20,"D-king","R4",1060053217,"i8",66],
-[21,"蒲田Putian","R3",1059861505,"i8",40],
-[22,"밥 자 님 babja","R3",1058282120,"i10",20],
-[23,"Yar1chke","R1",1045743550,"i10",69],
-[24,"ハイ Yeah","R3",1043664469,"i8",46],
-[25,"satori","R3",1014105121,"i4",6],
-[26,"나쁜괭이 badcat","R3",1004143167,"i7",67],
-[27,"Animaru","R3",999231878,"i6",55],
-[28,"がんがん","R3",970142162,"i7",24],
-[29,"ざるめ zarume","R1",955914196,"i10",2],
-[30,"Meow〜喵喵喵〜","R3",934127248,"i8",17],
-[31,"duskarin","R3",878829030,"i7",7],
-[32,"メラルーMelaru","R3",868812566,"i5",53],
-[33,"まぁくんmakun","R3",855842736,"i6",29],
-[34,"moz8","R3",833439334,"i6",3],
-[35,"Büşra99","R3",833135226,"i4",15],
-[36,"S P A R K 777","R3",808231436,"i6",4],
-[37,"AIHI〜アイヒ","R3",792418790,"i8",54],
-[38,"나박김치 nova","R3",783687608,"i6",11],
-[39,"chiwa-wan","R3",779361592,"i6",8],
-[40,"SurvivorBob3","R3",774428727,"i7",59],
-[41,"pobro ポブロ","R3",770067872,"i7",47],
-[42,"KeeeeeengKoy","R3",758741064,"i3",32],
-[43,"nunyurbizness","R3",747711794,"i4",12],
-[44,"°ʚ baby ruu ɞ°","R3",741182409,"i7",57],
-[45,"てよ teyo","R5",731900000,"i5",19],
-[46,"Nozoo","R3",721113142,"i5",23],
-[47,"すらいむ","R3",711818909,"i7",36],
-[48,"shehabb","R3",688703816,"i4",45],
-[49,"もきち mokimoki","R3",613339093,"i5",33],
-[50,"toy ちびっ子鬼","R4",594637797,"i8",5],
-[51,"Vitolengo01","R3",539175396,"i3",16],
-[52,"Orange丨橙","R3",537366502,"i4",56],
-[53,"チョミ chomi","R3",530559649,"i3",13],
-[54,"ZIZORO2000","R3",486294090,"i5",37],
-[55,"yAwA","R3",454929120,"i4",43],
-[56,"General 592","R3",377117157,"i3",38],
-[57,"Naki0612","R3",363433691,"i4",63],
-[58,"とらふぐ","R4",350809353,"i4",21],
-[59,"風車の弥七","R3",305268037,"i5",18],
-[60,"Sinan Can","R3",277950998,"i2",22],
-[61,"kiy00430","R3",260827357,"i4",39],
-[62,"Alicescarlat","R3",258376234,"i3",65],
-[63,"おちゃづけ","R3",256917159,"i3",61],
-[64,"RAya","R1",213306992,"i2",70],
-[65,"うにちゃん uni","R2",199363649,"i2",10],
-[66,"Hyon Nala","R2",173411291,"WT28",68],
-[67,"타요v","R2",81827920,"WT29",71]
+[1,"魂天X","R3","i10",1585899979,41,3,17,4.5,2.5],
+[2,"GeoChen","R3","i10",1553367588,49,0,20,1.5,5.5],
+[3,"ImJokerz","R3","i10",1438145862,35,3,14,4.5,-0.5],
+[4,"乖巧宝宝BaoBao","R4","i10",1396408712,50,3,20,4.5,5.5],
+[5,"DayOne丨日","R4","i10",1388700359,48,-3,20,-1.5,5.5],
+[6,"Kotan1969","R3","i8",1247081962,42,8,17,9.5,2.5],
+[7,"Maa84","R4","i10",1243966917,34,-6,14,-4.5,-0.5],
+[8,"SPICY EGG","R4","i10",1224666802,58,3,25,4.5,10.5],
+[9,"p-hyeon","R4","i10",1219642561,60,11,25,12.5,10.5],
+[10,"鬼鬼wi","R3","i10",1185276584,27,0,11,1.5,-3.5],
+[11,"プン子 Punko","R3","i6",1147990287,9,-3,3,-1.5,-11.5],
+[12,"Bachi〜バーチー","R3","i10",1138304223,62,-11,28,-9.5,13.5],
+[13,"too7","R3","i10",1134972366,28,3,11,4.5,-3.5],
+[14,"라찌 Razzi","R3","i9",1132632045,51,8,20,9.5,5.5],
+[15,"UnityXI","R3","i10",1105332979,25,-6,11,-4.5,-3.5],
+[16,"Thaleya Sol","R1","i7",1098561431,64,-3,28,-1.5,13.5],
+[17,"皇太子 Tim","R3","i9",1090691976,52,11,20,12.5,5.5],
+[18,"monk8","R4","i10",1087839959,30,11,11,12.5,-3.5],
+[19,"法ちゃん Nori","R4","i10",1069453191,26,-3,11,-1.5,-3.5],
+[20,"D-king","R4","i8",1060053217,66,3,28,4.5,13.5],
+[21,"蒲田Putian","R3","i8",1059861505,40,-6,17,-4.5,2.5],
+[22,"밥 자 님 babja","R3","i10",1058282120,20,3,6,4.5,-8.5],
+[23,"Yar1chke","R1","i10",1045743550,null,-11,0,-9.5,-14.5],
+[24,"ハイ Yeah","R3","i8",1043664469,46,-11,20,-9.5,5.5],
+[25,"satori","R3","i4",1014105121,6,-14,3,-12.5,-11.5],
+[26,"나쁜괭이 badcat","R3","i7",1004143167,47,-6,20,-4.5,5.5],
+[27,"Animaru","R3","i6",999231878,55,-6,25,-4.5,10.5],
+[28,"がんがん","R3","i7",970142162,24,-11,11,-9.5,-3.5],
+[29,"ざるめ zarume","R1","i10",955914196,2,-6,0,-4.5,-14.5],
+[30,"Meow〜喵喵喵〜","R3","i8",934127248,17,-6,6,-4.5,-8.5],
+[31,"duskarin","R3","i7",878829030,7,-11,3,-9.5,-11.5],
+[33,"まぁくんmakun","R3","i6",855842736,29,8,11,9.5,-3.5],
+[34,"moz8","R3","i6",833439334,3,-3,0,-1.5,-14.5],
+[35,"Büşra99","R3","i4",833135226,15,-14,6,-12.5,-8.5],
+[36,"S P A R K 777","R3","i6",808231436,4,0,0,1.5,-14.5],
+[37,"AIHI〜アイヒ","R3","i8",792418790,54,-11,25,-9.5,10.5],
+[38,"나박김치 nova","R3","i6",783687608,11,3,3,4.5,-11.5],
+[39,"chiwa-wan","R3","i6",779361592,8,-6,3,-4.5,-11.5],
+[40,"SurvivorBob3","R3","i7",774428727,59,8,25,9.5,10.5],
+[42,"KeeeeeengKoy","R3","i3",758741064,32,-14,14,-12.5,-0.5],
+[43,"nunyurbizness","R3","i4",747711794,12,8,3,9.5,-11.5],
+[44,"°ʚ baby ruu ɞ°","R3","i7",741182409,57,0,25,1.5,10.5],
+[45,"てよ teyo","R5","i5",731900000,19,0,6,1.5,-8.5],
+[46,"Nozoo","R3","i5",721113142,23,-14,11,-12.5,-3.5],
+[47,"すらいむ","R3","i7",711818909,36,8,14,9.5,-0.5],
+[48,"shehabb","R3","i4",688703816,45,-14,20,-12.5,5.5],
+[49,"もきち mokimoki","R3","i5",613339093,33,-11,14,-9.5,-0.5],
+[50,"toy ちびっ子鬼","R4","i8",594637797,5,3,0,4.5,-14.5],
+[51,"Vitolengo01","R3","i3",539175396,16,-11,6,-9.5,-8.5],
+[52,"Orange丨橙","R3","i4",537366502,56,-3,25,-1.5,10.5],
+[53,"チョミ chomi","R3","i3",530559649,13,11,3,12.5,-11.5],
+[54,"ZIZOR2000","R3","i5",486294090,37,11,14,12.5,-0.5],
+[55,"yAwA","R3","i4",454929120,43,11,17,12.5,2.5],
+[56,"General 592","R3","i3",377117157,38,-14,17,-12.5,2.5],
+[57,"Naki0612","R3","i4",363433691,63,-6,28,-4.5,13.5],
+[58,"とらふぐ","R4","i4",350809353,21,8,6,9.5,-8.5],
+[59,"風車の弥七","R3","i5",305268037,18,-3,6,-1.5,-8.5],
+[60,"Sinan Can","R3","i2",277950998,22,11,6,12.5,-8.5],
+[61,"kiy00430","R3","i4",260827357,39,-11,17,-9.5,2.5],
+[62,"Alicescarlat","R3","i3",258376234,65,0,28,1.5,13.5],
+[63,"おちゃづけ","R3","i3",256917159,53,-14,25,-12.5,10.5],
+[64,"RAya","R1","i2",213306992,null,-14,0,-12.5,-14.5],
+[65,"うにちゃん uni","R2","i2",199363649,10,0,3,1.5,-11.5],
+[66,"Hyon Nala","R2","WT28",173411291,61,-14,28,-12.5,13.5],
+[67,"타요v","R2","WT29",81827920,67,8,28,9.5,13.5]
 ].map(function(a){
-  var rel = SLOT_REL[a[5]];
-  return { no:a[0], name:a[1], rank:a[2], cp:a[3], level:a[4], slot:a[5],
-    relX:rel.relX, relY:rel.relY, fdX:rel.relX+1.5, fdY:rel.relY-14.5 };
+  return { no:a[0], name:a[1], rank:a[2], level:a[3], cp:a[4], slot:a[5],
+    relX:a[6], relY:a[7], fdX:a[8], fdY:a[9], free: a[5]==null };
 });
 var BY_NO = {}, BY_SLOT = {};
-MEMBERS.forEach(function(m){ BY_NO[m.no]=m; BY_SLOT[m.slot]=m; });
+MEMBERS.forEach(function(m){ BY_NO[m.no]=m; if(m.slot != null) BY_SLOT[m.slot]=m; });
 
 var LEVEL_COLORS = { i10:"#991b1b", i9:"#c2410c", i8:"#b45309", i7:"#4d7c0f", i6:"#15803d",
   i5:"#0f766e", i4:"#0369a1", i3:"#1d4ed8", i2:"#6d28d9", i1:"#9ca3af", WT28:"#78716c", WT29:"#57534e" };
@@ -323,7 +321,8 @@ var LEVEL_ORDER = ["i10","i9","i8","i7","i6","i5","i4","i3","i2","i1","WT28","WT
 var STRINGS = {
 ja:{ viewOnly:"閲覧専用", totalCp:"総戦力", members:"メンバー", placed:function(p,u){return "配置 "+p+" / 未割り当て "+u;},
   i10Note:"工業レベル最高到達", leader:"リーダー", leaderNote:"R5・州206 TKG",
-  dataNote:"2026年11月17日時点の名簿・配置データ（新配置図面）",
+  dataNote:"2026年11月29日時点の名簿・配置データ（編集用ツールの最新配置）", freeLabel:"自由",
+  freeAria:function(n,l){return n+"、自由配置、"+l;},
   navCalc:"精密部品カリキュレーターへ", navCalcSub:"目標レベルまでに必要な精密部品を計算する",
   navSched:"両取りスケジュールへ", navSchedSub:"対決×軍備の両取り窓を確認する",
   tabMap:"ハイブマップ", tabRoster:"名簿", levelLegend:"工業レベル", emptySlot:"空き枠",
@@ -340,7 +339,8 @@ ja:{ viewOnly:"閲覧専用", totalCp:"総戦力", members:"メンバー", place
   langLabel:"表示言語", relatedTools:"関連ツール", tabsLabel:"表示切り替え" },
 en:{ viewOnly:"View only", totalCp:"Total CP", members:"Members", placed:function(p,u){return "Placed "+p+" / Unassigned "+u;},
   i10Note:"Top industry level reached", leader:"Leader", leaderNote:"R5 · State 206 TKG",
-  dataNote:"Roster & placement data as of Nov 17, 2026 (new layout drawing)",
+  dataNote:"Roster & placement data as of Nov 29, 2026 (latest layout from the editor)", freeLabel:"Free",
+  freeAria:function(n,l){return n+", free placement, "+l;},
   navCalc:"To Precision Parts Calculator", navCalcSub:"Calculate the precision parts needed to reach your target level",
   navSched:"To Double-Score Schedule", navSchedSub:"Check the Duel × Preparedness double-score windows",
   tabMap:"Hive Map", tabRoster:"Roster", levelLegend:"Industry level", emptySlot:"Empty slot",
@@ -357,7 +357,8 @@ en:{ viewOnly:"View only", totalCp:"Total CP", members:"Members", placed:functio
   langLabel:"Language", relatedTools:"Related tools", tabsLabel:"View switch" },
 ko:{ viewOnly:"열람 전용", totalCp:"총 전투력", members:"멤버", placed:function(p,u){return "배치 "+p+" / 미배정 "+u;},
   i10Note:"공업 레벨 최고 도달", leader:"리더", leaderNote:"R5 · 206주 TKG",
-  dataNote:"2026년 11월 17일 기준 명부·배치 데이터 (새 배치 도면)",
+  dataNote:"2026년 11월 29일 기준 명부·배치 데이터 (편집 도구의 최신 배치)", freeLabel:"자유",
+  freeAria:function(n,l){return n+", 자유 배치, "+l;},
   navCalc:"정밀 부품 계산기로", navCalcSub:"목표 레벨까지 필요한 정밀 부품 계산하기",
   navSched:"동시 획득 스케줄로", navSchedSub:"대결 × 군비 동시 획득 창 확인하기",
   tabMap:"하이브 맵", tabRoster:"명부", levelLegend:"공업 레벨", emptySlot:"빈 슬롯",
@@ -412,11 +413,11 @@ function detailHTML(){
     var m = BY_NO[selectedNo];
     return '<section class="detail" aria-label="' + esc(m.name) + '">' +
       '<div class="head"><div style="min-width:0"><h2><span class="sw" style="background:' + LEVEL_COLORS[m.level] + '"></span><span class="nm">' + esc(m.name) + '</span></h2>' +
-      '<p class="sub">' + m.rank + '・' + esc(s.levelWith(m.level)) + '</p></div>' +
+      '<p class="sub">' + m.rank + '・' + esc(s.levelWith(m.level)) + (m.free ? '・' + esc(s.freeLabel) : '') + '</p></div>' +
       '<button type="button" class="close" data-close="1" aria-label="' + esc(s.closeDetail) + '">×</button></div>' +
       '<dl>' +
       '<div><dt>' + esc(s.cp) + '</dt><dd>' + fmtCp(m.cp) + '<span class="oku">（' + fmtOku(m.cp) + '）</span></dd></div>' +
-      '<div><dt>' + esc(s.slotNo) + '</dt><dd>' + esc(s.slotVal(m.slot)) + '</dd></div>' +
+      '<div><dt>' + esc(s.slotNo) + '</dt><dd>' + (m.free ? esc(s.freeLabel) : esc(s.slotVal(m.slot))) + '</dd></div>' +
       '<div><dt>' + esc(s.coords) + '</dt><dd>' + gameCoords(m) + '</dd></div>' +
       '<div><dt>' + esc(s.fromFranky) + '</dt><dd>X ' + signed(m.fdX) + ' / Y ' + signed(m.fdY) + '</dd></div>' +
       '</dl>' +
@@ -502,6 +503,18 @@ function drawMap(){
     out += '<g role="button" data-no="' + m.no + '" aria-label="' + esc(s.memberAria(m.name, slot, m.level)) + '" style="cursor:pointer">' +
       '<rect x="' + (x+2) + '" y="' + (y+2) + '" width="86" height="86" rx="7" fill="' + color + '" stroke="' + (sel ? "#18181b" : "rgba(0,0,0,0.25)") + '" stroke-width="' + (sel ? 5 : 1) + '"/>' +
       '<text x="' + (x+7) + '" y="' + (y+17) + '" font-size="12" fill="#ffffff" opacity="0.85" style="pointer-events:none">' + esc(s.slotLabel(slot)) + '</text>' +
+      '<text x="' + (x+45) + '" y="' + (y+52) + '" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff" style="pointer-events:none">' + esc(shortName(m.name)) + '</text>' +
+      '<text x="' + (x+45) + '" y="' + (y+74) + '" text-anchor="middle" font-size="13" fill="#ffffff" opacity="0.92" style="pointer-events:none">' + m.level + '</text></g>';
+  });
+  /* Free placements (slot = null): drawn at their own rel coordinates with the free label */
+  MEMBERS.forEach(function(m){
+    if(!m.free) return;
+    var x = cellX(m.relX), y = cellY(m.relY);
+    var color = LEVEL_COLORS[m.level] || "#6b7280";
+    var sel = m.no === selectedNo;
+    out += '<g role="button" data-no="' + m.no + '" aria-label="' + esc(s.freeAria(m.name, m.level)) + '" style="cursor:pointer">' +
+      '<rect x="' + (x+2) + '" y="' + (y+2) + '" width="86" height="86" rx="7" fill="' + color + '" stroke="' + (sel ? "#18181b" : "rgba(0,0,0,0.25)") + '" stroke-width="' + (sel ? 5 : 1) + '"/>' +
+      '<text x="' + (x+7) + '" y="' + (y+17) + '" font-size="12" fill="#ffffff" opacity="0.85" style="pointer-events:none">' + esc(s.freeLabel) + '</text>' +
       '<text x="' + (x+45) + '" y="' + (y+52) + '" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff" style="pointer-events:none">' + esc(shortName(m.name)) + '</text>' +
       '<text x="' + (x+45) + '" y="' + (y+74) + '" text-anchor="middle" font-size="13" fill="#ffffff" opacity="0.92" style="pointer-events:none">' + m.level + '</text></g>';
   });
@@ -612,7 +625,7 @@ function filteredMembers(){
     cpDesc: function(a,b){ return b.cp - a.cp; },
     cpAsc: function(a,b){ return a.cp - b.cp; },
     name: function(a,b){ return a.name.localeCompare(b.name, "ja"); },
-    slot: function(a,b){ return a.slot - b.slot; }
+    slot: function(a,b){ return (a.slot==null ? 9999 : a.slot) - (b.slot==null ? 9999 : b.slot); }
   }[sortKey];
   return list.slice().sort(by);
 }
@@ -626,7 +639,7 @@ function renderRoster(){
       '<span class="no">' + m.no + '</span>' +
       '<span class="main"><span class="nm"><span class="sw" style="background:' + LEVEL_COLORS[m.level] + '"></span>' + esc(m.name) + '</span>' +
       '<span class="meta">' + m.rank + '・' + m.level + '・' + gameCoords(m) + '</span></span>' +
-      '<span class="right"><span class="cp">' + fmtOku(m.cp) + '</span><span class="slot">' + esc(s.slotVal(m.slot)) + '</span></span>' +
+      '<span class="right"><span class="cp">' + fmtOku(m.cp) + '</span><span class="slot">' + (m.free ? esc(s.freeLabel) : esc(s.slotVal(m.slot))) + '</span></span>' +
       '</button></li>';
   }).join("");
   Array.prototype.forEach.call(ul.querySelectorAll("button[data-no]"), function(b){
