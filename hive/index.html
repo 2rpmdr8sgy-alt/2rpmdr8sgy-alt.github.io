@@ -67,8 +67,17 @@
   .tabs button[aria-pressed="true"]{ background:var(--text); color:var(--bg); }
 
   .mapbox{ margin-top:.75rem; overflow:hidden; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); }
-  .mapwrap{ position:relative; }
-  .mapwrap svg{ display:block; width:100%; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  .mapwrap{ position:relative; display:flex; justify-content:center; }
+  /* Cap the map height to the viewport so the bottom row (slots 68-71) is never
+     pushed below the fold / behind the host bottom bar. Width follows the
+     930:1020 world aspect, so the element box keeps the viewBox ratio and the
+     pan/zoom pointer math stays exact. */
+  .mapwrap svg{
+    display:block; height:auto;
+    width:min(100%, calc((100vh - 7rem) * 0.9118));
+    width:min(100%, calc((100dvh - 7rem) * 0.9118));
+    touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+  }
   .zoombtns{ display:flex; flex-direction:row; justify-content:flex-end; gap:.375rem; padding:.5rem; border-top:1px solid var(--border); background:var(--surface); }
   .zoombtns button{
     width:2.5rem; height:2.5rem; min-height:2.5rem; display:flex; align-items:center; justify-content:center;
