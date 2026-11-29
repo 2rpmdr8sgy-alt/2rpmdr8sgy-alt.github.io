@@ -143,6 +143,7 @@
   .roster .nm{ display:flex; align-items:center; gap:.375rem; font-size:1rem; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .roster .nm .sw{ flex:none; width:.75rem; height:.75rem; border-radius:3px; }
   .roster .meta{ display:block; margin-top:.125rem; font-size:.75rem; color:var(--dim); font-variant-numeric:tabular-nums; }
+  .roster .coords{ display:block; margin-top:.125rem; font-size:.8125rem; color:var(--text); font-weight:600; font-variant-numeric:tabular-nums; }
   .roster .right{ flex:none; text-align:right; }
   .roster .cp{ display:block; font-size:.875rem; font-weight:700; font-variant-numeric:tabular-nums; }
   .roster .slot{
@@ -383,7 +384,7 @@ function fmtCp(cp){ return cp.toLocaleString("ja-JP"); }
 function fmtOku(cp){ return (cp/1e8).toFixed(2) + "億"; }
 function fmtCoord(n){ return Number.isInteger(n) ? String(n) : n.toFixed(1); }
 function signed(n){ var v = fmtCoord(n); return n > 0 ? "+"+v : v; }
-function gameCoords(m){ return "X " + fmtCoord(FRANKY_X + m.fdX) + " / Y " + fmtCoord(FRANKY_Y + m.fdY); }
+function gameCoords(m){ return "X: " + fmtCoord(FRANKY_X + m.fdX) + " / Y: " + fmtCoord(FRANKY_Y + m.fdY); }
 function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 
 var tab = "map";
@@ -638,7 +639,7 @@ function renderRoster(){
     return '<li><button type="button" data-no="' + m.no + '" aria-current="' + (selectedNo===m.no) + '">' +
       '<span class="no">' + m.no + '</span>' +
       '<span class="main"><span class="nm"><span class="sw" style="background:' + LEVEL_COLORS[m.level] + '"></span>' + esc(m.name) + '</span>' +
-      '<span class="meta">' + m.rank + '・' + m.level + '・' + gameCoords(m) + '</span></span>' +
+      '<span class="meta">' + m.rank + '・' + m.level + '</span><span class="coords">' + gameCoords(m) + '</span></span>' +
       '<span class="right"><span class="cp">' + fmtOku(m.cp) + '</span><span class="slot">' + (m.free ? esc(s.freeLabel) : esc(s.slotVal(m.slot))) + '</span></span>' +
       '</button></li>';
   }).join("");
