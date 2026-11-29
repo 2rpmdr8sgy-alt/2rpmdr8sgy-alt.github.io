@@ -223,14 +223,14 @@
       #widgetView .w-head{display:flex;align-items:baseline;gap:10px}
       #widgetView .w-time{font-size:27px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.05;color:#eceef1}
       #widgetView .w-date{font-size:11px;color:#a3aab5;font-weight:700;white-space:nowrap}
-      #widgetView .w-row{font-size:13px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      #widgetView .w-row .k{color:#a3aab5;font-size:11px;font-weight:700;margin-right:6px}
-      #widgetView .w-row .v{font-weight:800;color:#eceef1}
+      #widgetView .w-row{font-size:13px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:baseline;min-width:0}
+      #widgetView .w-row .k{color:#a3aab5;font-size:11px;font-weight:700;margin-right:6px;flex-shrink:0}
+      #widgetView .w-row .v{font-weight:800;color:#eceef1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
       #widgetView .w-boost{color:#ffb224;font-weight:800;font-size:12px;margin-left:6px}
       #widgetView .w-count{color:#ffb224;font-weight:800;font-variant-numeric:tabular-nums}
-      html[data-hatch-size="small"] #widgetView .w-row{font-size:11.5px}
+      html[data-hatch-size="small"] #widgetView .w-row{font-size:11px}
       html[data-hatch-size="watch"] #widgetView .w-row,
-      html[data-hatch-size="watch_round"] #widgetView .w-row{font-size:11.5px}
+      html[data-hatch-size="watch_round"] #widgetView .w-row{font-size:11px}
       html[data-hatch-size="small"] #widgetView .w-time{font-size:22px}
       html[data-hatch-size="small"] #widgetView{gap:3px;padding:8px 12px}
       html[data-hatch-size="small"] #widgetView .w-head,
@@ -442,7 +442,7 @@
           settingsNote:"基準は UTC−2（ゲームのリセット時刻）。調整値はこの端末に保存され、次回開いた時も引き継がれます。",
           todayTitle:"今日の軍備の窓",
           todaySubSuffix:"・ST",
-          unknownNote:"土・日は軍備の窓ローテーションの確定データがありません。現在のテーマは <b>Z-War のトラッカー</b> で確認してください。",
+          unknownNote:"土・日は軍備の窓ローテーションの確定データがありません。",
           weeklyTitle:"週間スケジュール",
           weeklySub:"月〜金・ST表記",
           weekdayHeader:"曜日",
@@ -461,7 +461,7 @@
           satNote:"軍備の窓ローテーションも土曜分は未確定です。現在のテーマは Z-War トラッカーで確認してください。",
           sunHeading:"今日は対決なし",
           sunItem:"日曜は結果発表・準備日。両取りは発生しません。月曜 Day1 に向けて準備を進める日です。",
-          sunNote:"軍備の日曜分ローテーションは未確定です。現在のテーマは Z-War トラッカーで確認してください。",
+          sunNote:"",
           scienceDoubleHeading:"今の窓：科学技術研究（両取り対象の窓）",
           scienceSingleHeading:"今の窓：科学技術研究",
           scienceNoteBase:"科学技術研究の窓の詳細タスクは未確認です。何がポイントになるかは、実行前にゲーム内パネルで確認してください。",
@@ -523,7 +523,7 @@
           settingsNote:"Base is UTC−2 (the game's reset time). Your adjustment is saved on this device and kept for next time.",
           todayTitle:"Today's Preparedness Windows",
           todaySubSuffix:" · ST",
-          unknownNote:"There is no confirmed rotation data for Sat/Sun Preparedness windows. Please check the current theme in the <b>Z-War tracker</b>.",
+          unknownNote:"There is no confirmed rotation data for Sat/Sun Preparedness windows.",
           weeklyTitle:"Weekly Schedule",
           weeklySub:"Mon–Fri · in ST",
           weekdayHeader:"Day",
@@ -542,7 +542,7 @@
           satNote:"Saturday's Preparedness rotation is also unconfirmed. Check the current theme in the Z-War tracker.",
           sunHeading:"No Duel today",
           sunItem:"Sunday is results & preparation day. No double-score occurs. Use the day to get ready for Monday Day 1.",
-          sunNote:"Sunday's Preparedness rotation is unconfirmed. Check the current theme in the Z-War tracker.",
+          sunNote:"",
           scienceDoubleHeading:"Current window: Age of Science (double-score window)",
           scienceSingleHeading:"Current window: Age of Science",
           scienceNoteBase:"Detailed tasks for the Science window are unconfirmed. Check the in-game panel before acting to see what scores.",
@@ -604,7 +604,7 @@
           settingsNote:"기준은 UTC−2 (게임 리셋 시각)입니다. 조정값은 이 기기에 저장되어 다음에 열 때도 유지됩니다.",
           todayTitle:"오늘의 군비 창",
           todaySubSuffix:" · ST",
-          unknownNote:"토·일은 군비 창 로테이션의 확정 데이터가 없습니다. 현재 테마는 <b>Z-War 트래커</b>에서 확인하세요.",
+          unknownNote:"토·일은 군비 창 로테이션의 확정 데이터가 없습니다.",
           weeklyTitle:"주간 스케줄",
           weeklySub:"월~금 · ST 표기",
           weekdayHeader:"요일",
@@ -623,7 +623,7 @@
           satNote:"군비 창 로테이션도 토요일분은 미확정입니다. 현재 테마는 Z-War 트래커에서 확인하세요.",
           sunHeading:"오늘은 대결 없음",
           sunItem:"일요일은 결과 발표·준비일입니다. 동시 획득은 발생하지 않습니다. 월요일 Day1을 위해 준비하는 날입니다.",
-          sunNote:"군비의 일요일 로테이션은 미확정입니다. 현재 테마는 Z-War 트래커에서 확인하세요.",
+          sunNote:"",
           scienceDoubleHeading:"현재 창: 연구 (동시 획득 대상 창)",
           scienceSingleHeading:"현재 창: 연구",
           scienceNoteBase:"연구 창의 상세 임무는 미확인입니다. 무엇이 점수가 되는지는 실행 전에 게임 내 패널에서 확인하세요.",
@@ -1224,7 +1224,7 @@
 
         document.getElementById("wDate").textContent = "ST " + dateStr;
         document.getElementById("wTime").textContent = pad(st.getUTCHours()) + ":" + pad(st.getUTCMinutes());
-        document.getElementById("wDuel").textContent = duelDayLabel(state.dow) + " " + duelName(state.dow);
+        document.getElementById("wDuel").textContent = state.dow === 0 ? duelName(state.dow) : duelDayLabel(state.dow) + " " + duelName(state.dow);
         var hatchSize = document.documentElement.getAttribute("data-hatch-size") || "";
         var isSmallWidget = (hatchSize === "small" || hatchSize === "watch" || hatchSize === "watch_round");
         if (!state.cell){
