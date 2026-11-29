@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>ゲーム｜TKGハイブ配置ツール（閲覧用）</title>
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#f2f2f7; --surface:#ffffff; --text:#1c1c1e; --dim:#6b7280;
+    --border:#e5e7eb; --accent:#c73e1d; --radius:12px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0f0f0f; --surface:#1a1a1a; --text:#f0f0f0; --dim:#9ca3af; --border:#2d2d2d; --accent:#e0654a; }
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  button,[role="button"],select,input{ min-height:2.25rem; font-family:inherit; }
+  button{ cursor:pointer; }
+  .wrap{ max-width:64rem; margin:0 auto; padding:0 .75rem 2.5rem; }
+  @media (min-width:640px){ .wrap{ padding:0 1rem 2.5rem; } }
+
+  .toprow{ display:flex; justify-content:space-between; align-items:center; gap:.5rem; padding-top:.75rem; flex-wrap:wrap; }
+  .viewonly{
+    display:inline-flex; align-items:center; gap:.4rem;
+    border:1px solid var(--border); background:var(--surface);
+    border-radius:999px; padding:.35rem .8rem; font-size:.8125rem; font-weight:700;
+  }
+  .viewonly .dot{ width:.5rem; height:.5rem; border-radius:50%; background:var(--accent); }
+  .langbar{ display:inline-flex; overflow:hidden; border:1px solid var(--border); background:var(--surface); border-radius:999px; }
+  .langbar button{
+    border:0; background:transparent; color:var(--text);
+    padding:.4rem .9rem; font-size:.875rem; font-weight:700; min-height:2.25rem;
+  }
+  .langbar button + button{ border-left:1px solid var(--border); }
+  .langbar button[aria-pressed="true"]{ background:var(--accent); color:#fff; }
+
+  .stats{ display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin-top:.75rem; }
+  @media (min-width:640px){ .stats{ grid-template-columns:repeat(4,1fr); } }
+  .stat{ border:1px solid var(--border); background:var(--surface); border-radius:var(--radius); padding:.625rem .75rem; }
+  .stat .k{ font-size:.75rem; color:var(--dim); margin:0; }
+  .stat .v{ font-size:1.25rem; font-weight:800; margin:.125rem 0 0; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stat .n{ font-size:.75rem; color:var(--dim); margin:0; font-variant-numeric:tabular-nums; }
+  .datanote{ margin:.5rem 0 0; font-size:.75rem; color:var(--dim); }
+
+  .navlinks{ display:flex; flex-direction:column; gap:.5rem; margin-top:.75rem; }
+  .navlink{
+    display:flex; align-items:center; justify-content:space-between; gap:.875rem;
+    min-height:3.5rem; border:1px solid var(--border); background:var(--surface);
+    border-radius:var(--radius); padding:.875rem 1rem; text-decoration:none; color:var(--text);
+  }
+  .navlink strong{ display:block; font-size:1rem; font-weight:900; line-height:1.35; }
+  .navlink small{ display:block; margin-top:.125rem; font-size:.75rem; color:var(--dim); line-height:1.45; }
+  .navlink .arrow{
+    flex:none; width:2.25rem; height:2.25rem; border-radius:50%;
+    background:var(--accent); color:#fff; display:grid; place-items:center;
+    font-size:1.125rem; font-weight:900;
+  }
+
+  .tabs{ display:flex; gap:.5rem; margin-top:1rem; }
+  .tabs button{
+    flex:1; padding:.625rem 1rem; font-size:1rem; font-weight:700;
+    border-radius:var(--radius); border:1px solid var(--border);
+    background:var(--surface); color:var(--text);
+  }
+  .tabs button[aria-pressed="true"]{ background:var(--text); color:var(--bg); }
+
+  .mapbox{ margin-top:.75rem; overflow:hidden; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); }
+  .mapwrap{ position:relative; }
+  .mapwrap svg{ display:block; width:100%; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  .zoombtns{ display:flex; flex-direction:row; justify-content:flex-end; gap:.375rem; padding:.5rem; border-top:1px solid var(--border); background:var(--surface); }
+  .zoombtns button{
+    width:2.5rem; height:2.5rem; min-height:2.5rem; display:flex; align-items:center; justify-content:center;
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    border-radius:8px; font-size:1.125rem; font-weight:800; box-shadow:0 1px 2px rgba(0,0,0,.08); padding:0;
+  }
+  .zoombtns button.small{ font-size:.75rem; }
+
+  .legend{ margin-top:.75rem; display:flex; flex-wrap:wrap; align-items:center; gap:.35rem .75rem; font-size:.75rem; }
+  .legend .lt{ font-weight:700; color:var(--dim); }
+  .legend .sw{ display:inline-block; width:.75rem; height:.75rem; border-radius:3px; vertical-align:-1px; margin-right:.25rem; }
+  .legend .sw-empty{ border:1.5px dashed var(--dim); background:transparent; }
+
+  .detail{
+    margin-top:.75rem; border:1.5px solid var(--text); background:var(--surface);
+    border-radius:var(--radius); padding:.75rem 1rem;
+  }
+  .detail .head{ display:flex; align-items:flex-start; justify-content:space-between; gap:.75rem; }
+  .detail h2{ margin:0; font-size:1.125rem; font-weight:800; display:flex; align-items:center; gap:.5rem; min-width:0; }
+  .detail h2 .sw{ flex:none; width:.875rem; height:.875rem; border-radius:3px; }
+  .detail h2 .nm{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .detail .sub{ margin:.125rem 0 0; font-size:.875rem; color:var(--dim); }
+  .detail .close{ flex:none; border:0; background:transparent; color:var(--text); font-size:1.25rem; font-weight:800; padding:.25rem .5rem; min-height:2.25rem; }
+  .detail dl{ margin:.75rem 0 0; display:grid; grid-template-columns:1fr 1fr; gap:.5rem 1rem; font-size:.875rem; }
+  @media (min-width:640px){ .detail dl{ grid-template-columns:repeat(4,1fr); } }
+  .detail dt{ font-size:.75rem; color:var(--dim); }
+  .detail dd{ margin:0; font-weight:700; font-variant-numeric:tabular-nums; }
+  .detail dd .oku{ font-size:.75rem; font-weight:400; color:var(--dim); margin-left:.25rem; }
+  .detail .showmap{
+    margin-top:.75rem; border:1px solid var(--border); background:var(--surface); color:var(--text);
+    border-radius:8px; padding:.5rem .875rem; font-size:.875rem; font-weight:700;
+  }
+
+  .toolbar{ margin-top:.75rem; display:flex; flex-direction:column; gap:.5rem; }
+  .toolbar input[type="search"]{
+    width:100%; border:1px solid var(--border); background:var(--surface); color:var(--text);
+    border-radius:var(--radius); padding:.5rem .75rem; font-size:1rem;
+  }
+  .rankrow{ display:flex; flex-wrap:wrap; gap:.375rem; }
+  .rankrow button{
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    border-radius:999px; padding:.375rem .75rem; font-size:.875rem; font-weight:700; min-height:2.25rem;
+  }
+  .rankrow button[aria-pressed="true"]{ background:var(--text); color:var(--bg); }
+  .selrow{ display:flex; gap:.5rem; }
+  .selrow label{ flex:1; display:flex; align-items:center; gap:.5rem; font-size:.875rem; min-width:0; }
+  .selrow label span{ flex:none; color:var(--dim); }
+  .selrow select{
+    width:100%; min-width:0; border:1px solid var(--border); background:var(--surface); color:var(--text);
+    border-radius:var(--radius); padding:.5rem; font-size:.875rem;
+  }
+  .count{ font-size:.75rem; color:var(--dim); margin:0; }
+
+  .roster{ margin-top:.5rem; list-style:none; padding:0; border:1px solid var(--border); background:var(--surface); border-radius:var(--radius); overflow:hidden; }
+  .roster li + li{ border-top:1px solid var(--border); }
+  .roster button{
+    display:flex; width:100%; align-items:center; gap:.75rem; text-align:left;
+    border:0; background:transparent; color:var(--text); padding:.625rem .75rem; min-height:3rem;
+  }
+  .roster button[aria-current="true"]{ background:var(--bg); }
+  .roster .no{ width:1.75rem; flex:none; text-align:right; font-size:.75rem; color:var(--dim); font-variant-numeric:tabular-nums; }
+  .roster .main{ flex:1; min-width:0; }
+  .roster .nm{ display:flex; align-items:center; gap:.375rem; font-size:1rem; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .roster .nm .sw{ flex:none; width:.75rem; height:.75rem; border-radius:3px; }
+  .roster .meta{ display:block; margin-top:.125rem; font-size:.75rem; color:var(--dim); font-variant-numeric:tabular-nums; }
+  .roster .right{ flex:none; text-align:right; }
+  .roster .cp{ display:block; font-size:.875rem; font-weight:700; font-variant-numeric:tabular-nums; }
+  .roster .slot{
+    display:inline-block; margin-top:.125rem; padding:.125rem .375rem; font-size:.75rem; font-weight:700;
+    border-radius:6px; background:var(--bg); border:1px solid var(--border);
+  }
+  .roster .empty{ padding:2rem .75rem; text-align:center; font-size:.875rem; color:var(--dim); }
+  .hidden{ display:none !important; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="toprow">
+    <span class="viewonly"><span class="dot" aria-hidden="true"></span><span id="viewOnlyLabel">閲覧専用</span></span>
+    <div class="langbar" role="group" id="langBar" aria-label="表示言語">
+      <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
+      <button type="button" data-lang="en" aria-pressed="false">English</button>
+      <button type="button" data-lang="ko" aria-pressed="false">한국어</button>
+    </div>
+  </div>
+
+  <section aria-label="Stats">
+    <div class="stats">
+      <div class="stat"><p class="k" data-i18n="totalCp">総戦力</p><p class="v" id="statTotal">—</p><p class="n" id="statTotalFull">—</p></div>
+      <div class="stat"><p class="k" data-i18n="members">メンバー</p><p class="v" id="statCount">—</p><p class="n" id="statPlaced">—</p></div>
+      <div class="stat"><p class="k">i10</p><p class="v" id="statI10">—</p><p class="n" data-i18n="i10Note">工業レベル最高到達</p></div>
+      <div class="stat"><p class="k" data-i18n="leader">リーダー</p><p class="v" id="statLeader">—</p><p class="n" data-i18n="leaderNote">R5・州206 TKG</p></div>
+    </div>
+    <p class="datanote" data-i18n="dataNote">2026年11月17日時点の名簿・配置データ（新配置図面）</p>
+  </section>
+
+  <nav class="navlinks" id="navLinks" aria-label="関連ツール">
+    <a class="navlink" href="https://2rpmdr8sgy-alt.github.io/" target="_blank" rel="noopener noreferrer">
+      <span><strong data-i18n="navCalc">精密部品カリキュレーターへ</strong><small data-i18n="navCalcSub">目標レベルまでに必要な精密部品を計算する</small></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+    <a class="navlink" href="https://2rpmdr8sgy-alt.github.io/schedule/" target="_blank" rel="noopener noreferrer">
+      <span><strong data-i18n="navSched">両取りスケジュールへ</strong><small data-i18n="navSchedSub">対決×軍備の両取り窓を確認する</small></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+  </nav>
+
+  <div class="tabs" role="group" id="tabsBar">
+    <button type="button" id="tabMapBtn" aria-pressed="true" data-i18n="tabMap">ハイブマップ</button>
+    <button type="button" id="tabRosterBtn" aria-pressed="false" data-i18n="tabRoster">名簿</button>
+  </div>
+
+  <div id="mapView">
+    <section class="mapbox" aria-label="Hive map">
+      <div class="mapwrap" id="mapWrap">
+        <svg id="hiveSvg" role="application" aria-label="ハイブマップ"></svg>
+      </div>
+      <div class="zoombtns">
+        <button type="button" id="zoomIn" aria-label="ズームイン">＋</button>
+        <button type="button" id="zoomOut" aria-label="ズームアウト">－</button>
+        <button type="button" id="zoomReset" class="small" aria-label="全体表示に戻す">全体</button>
+      </div>
+    </section>
+    <div class="legend" id="legend" aria-label="工業レベルの凡例"></div>
+    <div id="mapDetail"></div>
+  </div>
+
+  <div id="rosterView" class="hidden">
+    <div class="toolbar">
+      <input type="search" id="searchInput" aria-label="名前で検索" placeholder="名前で検索" />
+      <div class="rankrow" id="rankRow" role="group" aria-label="ランクで絞り込み"></div>
+      <div class="selrow">
+        <label><span data-i18n="levelLegend">工業レベル</span>
+          <select id="levelSelect" aria-label="工業レベルで絞り込み"></select>
+        </label>
+        <label><span data-i18n="sortLabel">並び替え</span>
+          <select id="sortSelect" aria-label="並び替え">
+            <option value="cpDesc" data-i18n="sortCpDesc">戦力が高い順</option>
+            <option value="cpAsc" data-i18n="sortCpAsc">戦力が低い順</option>
+            <option value="name" data-i18n="sortName">名前順</option>
+            <option value="slot" data-i18n="sortSlot">枠No.順</option>
+          </select>
+        </label>
+      </div>
+      <p class="count" id="showCount"></p>
+    </div>
+    <div id="rosterDetail"></div>
+    <ul class="roster" id="rosterList"></ul>
+  </div>
+</main>
+<script>
+"use strict";
+/* ===== Data: TKG roster & placement, 2026-11-17 drawing layout (same as the editable tool) ===== */
+var FRANKY_X = 565.5, FRANKY_Y = 439.5;
+var SLOT_GRID = [
+[1,-17,0],[2,-6,0],[3,-3,0],[4,0,0],[5,3,0],
+[6,-14,3],[7,-11,3],[8,-6,3],[9,-3,3],[10,0,3],[11,3,3],[12,8,3],[13,11,3],
+[14,-17,6],[15,-14,6],[16,-11,6],[17,-6,6],[18,-3,6],[19,0,6],[20,3,6],[21,8,6],[22,11,6],
+[23,-14,11],[24,-11,11],[25,-6,11],[26,-3,11],[27,0,11],[28,3,11],[29,8,11],[30,11,11],
+[31,-17,14],[32,-14,14],[33,-11,14],[34,-6,14],[35,3,14],[36,8,14],[37,11,14],
+[38,-14,17],[39,-11,17],[40,-6,17],[41,3,17],[42,8,17],[43,11,17],
+[44,-17,20],[45,-14,20],[46,-11,20],[47,-6,20],[48,-3,20],[49,0,20],[50,3,20],[51,8,20],[52,11,20],
+[53,-14,25],[54,-11,25],[55,-6,25],[56,-3,25],[57,0,25],[58,3,25],[59,8,25],[60,11,25],
+[61,-14,28],[62,-11,28],[63,-6,28],[64,-3,28],[65,0,28],[66,3,28],[67,8,28],
+[68,-6,31],[69,-3,31],[70,0,31],[71,3,31]
+];
+var SLOT_REL = {};
+SLOT_GRID.forEach(function(s){ SLOT_REL[s[0]] = { relX:s[1], relY:s[2] }; });
+
+/* [no, name, rank, cp, level, slot] */
+var MEMBERS = [
+[1,"魂天X","R3",1585899979,"i10",41],
+[2,"GeoChen","R3",1553367588,"i10",49],
+[3,"ImJokerz","R3",1438145862,"i10",35],
+[4,"乖巧宝宝BaoBao","R4",1396408712,"i10",50],
+[5,"DayOne丨日","R4",1388700359,"i10",48],
+[6,"Kotan1969","R3",1247081962,"i8",42],
+[7,"Maa84","R4",1243966917,"i10",34],
+[8,"SPICY EGG","R4",1224666802,"i10",58],
+[9,"p-hyeon","R4",1219642561,"i10",60],
+[10,"鬼鬼wi","R3",1185276584,"i10",27],
+[11,"プン子 Punko","R3",1147990287,"i6",9],
+[12,"Bachi〜バーチー","R3",1138304223,"i10",62],
+[13,"too7","R3",1134972366,"i10",28],
+[14,"라찌 Razzi","R3",1132632045,"i9",51],
+[15,"UnityXI","R3",1105332979,"i10",25],
+[16,"Thaleya Sol","R1",1098561431,"i7",64],
+[17,"皇太子 Tim","R3",1090691976,"i9",52],
+[18,"monk8","R4",1087839959,"i10",30],
+[19,"法ちゃん Nori","R4",1069453191,"i10",26],
+[20,"D-king","R4",1060053217,"i8",66],
+[21,"蒲田Putian","R3",1059861505,"i8",40],
+[22,"밥 자 님 babja","R3",1058282120,"i10",20],
+[23,"Yar1chke","R1",1045743550,"i10",69],
+[24,"ハイ Yeah","R3",1043664469,"i8",46],
+[25,"satori","R3",1014105121,"i4",6],
+[26,"나쁜괭이 badcat","R3",1004143167,"i7",67],
+[27,"Animaru","R3",999231878,"i6",55],
+[28,"がんがん","R3",970142162,"i7",24],
+[29,"ざるめ zarume","R1",955914196,"i10",2],
+[30,"Meow〜喵喵喵〜","R3",934127248,"i8",17],
+[31,"duskarin","R3",878829030,"i7",7],
+[32,"メラルーMelaru","R3",868812566,"i5",53],
+[33,"まぁくんmakun","R3",855842736,"i6",29],
+[34,"moz8","R3",833439334,"i6",3],
+[35,"Büşra99","R3",833135226,"i4",15],
+[36,"S P A R K 777","R3",808231436,"i6",4],
+[37,"AIHI〜アイヒ","R3",792418790,"i8",54],
+[38,"나박김치 nova","R3",783687608,"i6",11],
+[39,"chiwa-wan","R3",779361592,"i6",8],
+[40,"SurvivorBob3","R3",774428727,"i7",59],
+[41,"pobro ポブロ","R3",770067872,"i7",47],
+[42,"KeeeeeengKoy","R3",758741064,"i3",32],
+[43,"nunyurbizness","R3",747711794,"i4",12],
+[44,"°ʚ baby ruu ɞ°","R3",741182409,"i7",57],
+[45,"てよ teyo","R5",731900000,"i5",19],
+[46,"Nozoo","R3",721113142,"i5",23],
+[47,"すらいむ","R3",711818909,"i7",36],
+[48,"shehabb","R3",688703816,"i4",45],
+[49,"もきち mokimoki","R3",613339093,"i5",33],
+[50,"toy ちびっ子鬼","R4",594637797,"i8",5],
+[51,"Vitolengo01","R3",539175396,"i3",16],
+[52,"Orange丨橙","R3",537366502,"i4",56],
+[53,"チョミ chomi","R3",530559649,"i3",13],
+[54,"ZIZORO2000","R3",486294090,"i5",37],
+[55,"yAwA","R3",454929120,"i4",43],
+[56,"General 592","R3",377117157,"i3",38],
+[57,"Naki0612","R3",363433691,"i4",63],
+[58,"とらふぐ","R4",350809353,"i4",21],
+[59,"風車の弥七","R3",305268037,"i5",18],
+[60,"Sinan Can","R3",277950998,"i2",22],
+[61,"kiy00430","R3",260827357,"i4",39],
+[62,"Alicescarlat","R3",258376234,"i3",65],
+[63,"おちゃづけ","R3",256917159,"i3",61],
+[64,"RAya","R1",213306992,"i2",70],
+[65,"うにちゃん uni","R2",199363649,"i2",10],
+[66,"Hyon Nala","R2",173411291,"WT28",68],
+[67,"타요v","R2",81827920,"WT29",71]
+].map(function(a){
+  var rel = SLOT_REL[a[5]];
+  return { no:a[0], name:a[1], rank:a[2], cp:a[3], level:a[4], slot:a[5],
+    relX:rel.relX, relY:rel.relY, fdX:rel.relX+1.5, fdY:rel.relY-14.5 };
+});
+var BY_NO = {}, BY_SLOT = {};
+MEMBERS.forEach(function(m){ BY_NO[m.no]=m; BY_SLOT[m.slot]=m; });
+
+var LEVEL_COLORS = { i10:"#991b1b", i9:"#c2410c", i8:"#b45309", i7:"#4d7c0f", i6:"#15803d",
+  i5:"#0f766e", i4:"#0369a1", i3:"#1d4ed8", i2:"#6d28d9", i1:"#9ca3af", WT28:"#78716c", WT29:"#57534e" };
+var LEVEL_ORDER = ["i10","i9","i8","i7","i6","i5","i4","i3","i2","i1","WT28","WT29"];
+
+var STRINGS = {
+ja:{ viewOnly:"閲覧専用", totalCp:"総戦力", members:"メンバー", placed:function(p,u){return "配置 "+p+" / 未割り当て "+u;},
+  i10Note:"工業レベル最高到達", leader:"リーダー", leaderNote:"R5・州206 TKG",
+  dataNote:"2026年11月17日時点の名簿・配置データ（新配置図面）",
+  navCalc:"精密部品カリキュレーターへ", navCalcSub:"目標レベルまでに必要な精密部品を計算する",
+  navSched:"両取りスケジュールへ", navSchedSub:"対決×軍備の両取り窓を確認する",
+  tabMap:"ハイブマップ", tabRoster:"名簿", levelLegend:"工業レベル", emptySlot:"空き枠",
+  searchPh:"名前で検索", searchLabel:"名前で検索", rankFilter:"ランクで絞り込み", allRanks:"全ランク",
+  levelFilter:"工業レベルで絞り込み", allLevels:"すべて", sortLabel:"並び替え",
+  sortCpDesc:"戦力が高い順", sortCpAsc:"戦力が低い順", sortName:"名前順", sortSlot:"枠No.順",
+  showing:function(n){return n+"人を表示中";}, noMatches:"条件に合うメンバーがいません。",
+  cp:"戦力", slotNo:"枠No.", slotVal:function(s){return "枠"+s;}, coords:"ゲーム内座標（中心）",
+  fromFranky:"フランキーから", levelWith:function(l){return "工業レベル "+l;}, leaderSuffix:"・リーダー",
+  closeDetail:"詳細を閉じる", showOnMap:"マップで表示", franky:"フランキー", frankySub:"同盟旗 4×4",
+  slotLabel:function(s){return "枠"+s;}, emptyDetail:"空き枠", mapAria:"ハイブマップ",
+  memberAria:function(n,s,l){return n+"、枠"+s+"、"+l;}, emptyAria:function(s){return "空き枠 "+s;},
+  zoomIn:"ズームイン", zoomOut:"ズームアウト", zoomReset:"全体表示に戻す", zoomResetShort:"全体",
+  langLabel:"表示言語", relatedTools:"関連ツール", tabsLabel:"表示切り替え" },
+en:{ viewOnly:"View only", totalCp:"Total CP", members:"Members", placed:function(p,u){return "Placed "+p+" / Unassigned "+u;},
+  i10Note:"Top industry level reached", leader:"Leader", leaderNote:"R5 · State 206 TKG",
+  dataNote:"Roster & placement data as of Nov 17, 2026 (new layout drawing)",
+  navCalc:"To Precision Parts Calculator", navCalcSub:"Calculate the precision parts needed to reach your target level",
+  navSched:"To Double-Score Schedule", navSchedSub:"Check the Duel × Preparedness double-score windows",
+  tabMap:"Hive Map", tabRoster:"Roster", levelLegend:"Industry level", emptySlot:"Empty slot",
+  searchPh:"Search by name", searchLabel:"Search by name", rankFilter:"Filter by rank", allRanks:"All ranks",
+  levelFilter:"Filter by industry level", allLevels:"All", sortLabel:"Sort",
+  sortCpDesc:"CP: high to low", sortCpAsc:"CP: low to high", sortName:"Name", sortSlot:"Slot No.",
+  showing:function(n){return "Showing "+n;}, noMatches:"No members match the filters.",
+  cp:"CP", slotNo:"Slot", slotVal:function(s){return "Slot "+s;}, coords:"In-game coords (centre)",
+  fromFranky:"From Franky", levelWith:function(l){return "Industry level "+l;}, leaderSuffix:" · Leader",
+  closeDetail:"Close details", showOnMap:"Show on map", franky:"FRANKY", frankySub:"Alliance flag 4×4",
+  slotLabel:function(s){return "Slot "+s;}, emptyDetail:"Empty slot", mapAria:"Hive map",
+  memberAria:function(n,s,l){return n+", slot "+s+", "+l;}, emptyAria:function(s){return "Empty slot "+s;},
+  zoomIn:"Zoom in", zoomOut:"Zoom out", zoomReset:"Reset to full view", zoomResetShort:"Full",
+  langLabel:"Language", relatedTools:"Related tools", tabsLabel:"View switch" },
+ko:{ viewOnly:"열람 전용", totalCp:"총 전투력", members:"멤버", placed:function(p,u){return "배치 "+p+" / 미배정 "+u;},
+  i10Note:"공업 레벨 최고 도달", leader:"리더", leaderNote:"R5 · 206주 TKG",
+  dataNote:"2026년 11월 17일 기준 명부·배치 데이터 (새 배치 도면)",
+  navCalc:"정밀 부품 계산기로", navCalcSub:"목표 레벨까지 필요한 정밀 부품 계산하기",
+  navSched:"동시 획득 스케줄로", navSchedSub:"대결 × 군비 동시 획득 창 확인하기",
+  tabMap:"하이브 맵", tabRoster:"명부", levelLegend:"공업 레벨", emptySlot:"빈 슬롯",
+  searchPh:"이름으로 검색", searchLabel:"이름으로 검색", rankFilter:"랭크로 필터", allRanks:"전체 랭크",
+  levelFilter:"공업 레벨로 필터", allLevels:"전체", sortLabel:"정렬",
+  sortCpDesc:"전투력 높은 순", sortCpAsc:"전투력 낮은 순", sortName:"이름순", sortSlot:"슬롯 번호순",
+  showing:function(n){return n+"명 표시 중";}, noMatches:"조건에 맞는 멤버가 없습니다.",
+  cp:"전투력", slotNo:"슬롯 번호", slotVal:function(s){return "슬롯 "+s;}, coords:"게임 내 좌표 (중심)",
+  fromFranky:"프랭키로부터", levelWith:function(l){return "공업 레벨 "+l;}, leaderSuffix:" · 리더",
+  closeDetail:"상세 닫기", showOnMap:"맵에서 보기", franky:"프랭키", frankySub:"동맹 깃발 4×4",
+  slotLabel:function(s){return "슬롯 "+s;}, emptyDetail:"빈 슬롯", mapAria:"하이브 맵",
+  memberAria:function(n,s,l){return n+", 슬롯 "+s+", "+l;}, emptyAria:function(s){return "빈 슬롯 "+s;},
+  zoomIn:"확대", zoomOut:"축소", zoomReset:"전체 보기로 되돌리기", zoomResetShort:"전체",
+  langLabel:"표시 언어", relatedTools:"관련 도구", tabsLabel:"보기 전환" }
+};
+</script>
+<script>
+"use strict";
+var lang = "ja";
+function S(){ return STRINGS[lang]; }
+function fmtCp(cp){ return cp.toLocaleString("ja-JP"); }
+function fmtOku(cp){ return (cp/1e8).toFixed(2) + "億"; }
+function fmtCoord(n){ return Number.isInteger(n) ? String(n) : n.toFixed(1); }
+function signed(n){ var v = fmtCoord(n); return n > 0 ? "+"+v : v; }
+function gameCoords(m){ return "X " + fmtCoord(FRANKY_X + m.fdX) + " / Y " + fmtCoord(FRANKY_Y + m.fdY); }
+function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+var tab = "map";
+var selectedNo = null;      /* member no, or null */
+var selectedSlot = null;    /* empty slot no when an empty slot is selected */
+var search = "", rankFilter = "all", levelFilter = "all", sortKey = "cpDesc";
+var RANKS = ["R5","R4","R3","R2","R1"];
+
+/* ---------- header stats ---------- */
+function renderStats(){
+  var total = MEMBERS.reduce(function(a,m){ return a+m.cp; },0);
+  document.getElementById("statTotal").textContent = (total/1e9).toFixed(2) + "B";
+  document.getElementById("statTotalFull").textContent = fmtCp(total);
+  document.getElementById("statCount").textContent = MEMBERS.length;
+  document.getElementById("statPlaced").textContent = S().placed(MEMBERS.length, 0);
+  document.getElementById("statI10").textContent = MEMBERS.filter(function(m){ return m.level==="i10"; }).length;
+  var leader = MEMBERS.filter(function(m){ return m.rank==="R5"; })[0];
+  document.getElementById("statLeader").textContent = leader ? leader.name : "—";
+}
+
+/* ---------- legend ---------- */
+function renderLegend(){
+  var s = S(), html = '<span class="lt">' + esc(s.levelLegend) + ':</span>';
+  LEVEL_ORDER.forEach(function(lv){
+    var n = MEMBERS.filter(function(m){ return m.level===lv; }).length;
+    if(!n) return;
+    html += '<span><span class="sw" style="background:' + LEVEL_COLORS[lv] + '"></span>' + lv + '（' + n + '）</span>';
+  });
+  html += '<span><span class="sw sw-empty"></span>' + esc(s.emptySlot) + '</span>';
+  document.getElementById("legend").innerHTML = html;
+}
+
+/* ---------- detail panel ---------- */
+function detailHTML(){
+  var s = S();
+  if(selectedNo != null){
+    var m = BY_NO[selectedNo];
+    return '<section class="detail" aria-label="' + esc(m.name) + '">' +
+      '<div class="head"><div style="min-width:0"><h2><span class="sw" style="background:' + LEVEL_COLORS[m.level] + '"></span><span class="nm">' + esc(m.name) + '</span></h2>' +
+      '<p class="sub">' + m.rank + '・' + esc(s.levelWith(m.level)) + (m.rank==="R5" ? esc(s.leaderSuffix) : '') + '</p></div>' +
+      '<button type="button" class="close" data-close="1" aria-label="' + esc(s.closeDetail) + '">×</button></div>' +
+      '<dl>' +
+      '<div><dt>' + esc(s.cp) + '</dt><dd>' + fmtCp(m.cp) + '<span class="oku">（' + fmtOku(m.cp) + '）</span></dd></div>' +
+      '<div><dt>' + esc(s.slotNo) + '</dt><dd>' + esc(s.slotVal(m.slot)) + '</dd></div>' +
+      '<div><dt>' + esc(s.coords) + '</dt><dd>' + gameCoords(m) + '</dd></div>' +
+      '<div><dt>' + esc(s.fromFranky) + '</dt><dd>X ' + signed(m.fdX) + ' / Y ' + signed(m.fdY) + '</dd></div>' +
+      '</dl>' +
+      (tab==="roster" ? '<button type="button" class="showmap" data-showmap="1">' + esc(s.showOnMap) + '</button>' : '') +
+      '</section>';
+  }
+  if(selectedSlot != null){
+    var rel = SLOT_REL[selectedSlot];
+    var fake = { fdX: rel.relX+1.5, fdY: rel.relY-14.5 };
+    return '<section class="detail" aria-label="' + esc(s.emptyDetail) + '">' +
+      '<div class="head"><div><h2>' + esc(s.slotVal(selectedSlot)) + ' ・ ' + esc(s.emptyDetail) + '</h2></div>' +
+      '<button type="button" class="close" data-close="1" aria-label="' + esc(s.closeDetail) + '">×</button></div>' +
+      '<dl>' +
+      '<div><dt>' + esc(s.slotNo) + '</dt><dd>' + esc(s.slotVal(selectedSlot)) + '</dd></div>' +
+      '<div><dt>' + esc(s.coords) + '</dt><dd>' + gameCoords(fake) + '</dd></div>' +
+      '<div><dt>' + esc(s.fromFranky) + '</dt><dd>X ' + signed(fake.fdX) + ' / Y ' + signed(fake.fdY) + '</dd></div>' +
+      '</dl></section>';
+  }
+  return '';
+}
+function renderDetails(){
+  document.getElementById("mapDetail").innerHTML = tab==="map" ? detailHTML() : '';
+  document.getElementById("rosterDetail").innerHTML = tab==="roster" ? detailHTML() : '';
+  ["mapDetail","rosterDetail"].forEach(function(id){
+    var box = document.getElementById(id);
+    var close = box.querySelector("[data-close]");
+    if(close) close.addEventListener("click", function(){ selectNone(); });
+    var sm = box.querySelector("[data-showmap]");
+    if(sm) sm.addEventListener("click", function(){
+      setTab("map");
+      if(selectedNo != null){ var m = BY_NO[selectedNo]; if(m) focusMember(m); }
+    });
+  });
+}
+function selectNone(){ selectedNo = null; selectedSlot = null; renderDetails(); drawMap(); renderRoster(); }
+function selectMember(no){ selectedNo = no; selectedSlot = null; renderDetails(); drawMap(); renderRoster(); }
+function selectSlot(slot){ selectedSlot = slot; selectedNo = null; renderDetails(); drawMap(); }
+
+/* ---------- hive map (SVG, pan / pinch / wheel zoom, tap to select) ---------- */
+var TILE = 30, WORLD_W = 930, WORLD_H = 1020, ASPECT = WORLD_H / WORLD_W;
+var view = { x:0, y:0, w:WORLD_W };
+var svg = document.getElementById("hiveSvg");
+function cellX(relX){ return (relX + 17) * TILE; }
+function cellY(relY){ return relY * TILE; }
+function shortName(name){ var c = Array.from(name); return c.length <= 7 ? name : c.slice(0,7).join("") + "…"; }
+function clampView(v){
+  var w = Math.min(WORLD_W, Math.max(150, v.w));
+  var h = w * ASPECT;
+  return { w:w,
+    x: Math.min(WORLD_W - w + 90, Math.max(-90, v.x)),
+    y: Math.min(WORLD_H - h + 90, Math.max(-90, v.y)) };
+}
+function focusMember(m){
+  var cx = cellX(m.relX) + TILE*1.5, cy = cellY(m.relY) + TILE*1.5, w = 330;
+  view = clampView({ x: cx - w/2, y: cy - (w*ASPECT)/2, w:w });
+  drawMap();
+}
+function drawMap(){
+  var s = S();
+  svg.setAttribute("viewBox", view.x + " " + view.y + " " + view.w + " " + (view.w*ASPECT));
+  svg.setAttribute("aria-label", s.mapAria);
+  svg.style.aspectRatio = "930 / 1020";
+  svg.style.background = "var(--bg)";
+  var out = '<defs><pattern id="hive-grid" width="30" height="30" patternUnits="userSpaceOnUse">' +
+    '<path d="M 30 0 L 0 0 0 30" fill="none" stroke="var(--border)" stroke-width="1"/></pattern></defs>' +
+    '<rect x="-120" y="-120" width="1170" height="1260" fill="url(#hive-grid)"/>';
+  /* Franky 4x4 over the 2x2 tower block at rel (-3,14) */
+  var fx = cellX(-3), fy = cellY(14);
+  out += '<g aria-hidden="true"><rect x="' + fx + '" y="' + fy + '" width="180" height="180" rx="8" fill="#18181b" stroke="var(--accent)" stroke-width="4"/>' +
+    '<text x="' + (fx+90) + '" y="' + (fy+88) + '" text-anchor="middle" font-size="21" font-weight="700" fill="#ffffff">' + esc(s.franky) + '</text>' +
+    '<text x="' + (fx+90) + '" y="' + (fy+112) + '" text-anchor="middle" font-size="13" fill="#d4d4d8">' + esc(s.frankySub) + '</text></g>';
+  SLOT_GRID.forEach(function(g){
+    var slot = g[0], x = cellX(g[1]), y = cellY(g[2]), m = BY_SLOT[slot];
+    if(!m){
+      var esel = selectedSlot === slot;
+      out += '<g role="button" data-slot="' + slot + '" aria-label="' + esc(s.emptyAria(slot)) + '" style="cursor:pointer">' +
+        '<rect x="' + (x+2) + '" y="' + (y+2) + '" width="86" height="86" rx="7" fill="transparent" stroke="' + (esel ? "var(--accent)" : "var(--dim)") + '" stroke-opacity="' + (esel ? 1 : 0.45) + '" stroke-width="' + (esel ? 4 : 1.5) + '" stroke-dasharray="5 5"/>' +
+        '<text x="' + (x+45) + '" y="' + (y+50) + '" text-anchor="middle" font-size="14" fill="var(--dim)" style="pointer-events:none">' + esc(s.slotLabel(slot)) + '</text></g>';
+      return;
+    }
+    var color = LEVEL_COLORS[m.level] || "#6b7280";
+    var sel = m.no === selectedNo;
+    out += '<g role="button" data-no="' + m.no + '" aria-label="' + esc(s.memberAria(m.name, slot, m.level)) + '" style="cursor:pointer">' +
+      '<rect x="' + (x+2) + '" y="' + (y+2) + '" width="86" height="86" rx="7" fill="' + color + '" stroke="' + (sel ? "#18181b" : "rgba(0,0,0,0.25)") + '" stroke-width="' + (sel ? 5 : 1) + '"/>' +
+      '<text x="' + (x+7) + '" y="' + (y+17) + '" font-size="12" fill="#ffffff" opacity="0.85" style="pointer-events:none">' + esc(s.slotLabel(slot)) + '</text>' +
+      '<text x="' + (x+45) + '" y="' + (y+52) + '" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff" style="pointer-events:none">' + esc(shortName(m.name)) + '</text>' +
+      '<text x="' + (x+45) + '" y="' + (y+74) + '" text-anchor="middle" font-size="13" fill="#ffffff" opacity="0.92" style="pointer-events:none">' + m.level + '</text></g>';
+  });
+  svg.innerHTML = out;
+  Array.prototype.forEach.call(svg.querySelectorAll("[data-no]"), function(el){
+    el.addEventListener("click", function(){ if(suppressClick) return; selectMember(Number(el.getAttribute("data-no"))); });
+  });
+  Array.prototype.forEach.call(svg.querySelectorAll("[data-slot]"), function(el){
+    el.addEventListener("click", function(){ if(suppressClick) return; selectSlot(Number(el.getAttribute("data-slot"))); });
+  });
+}
+/* pan / pinch / wheel */
+var pointers = new Map(), panState = null, pinchState = null, suppressClick = false;
+svg.addEventListener("pointerdown", function(e){
+  try{ svg.setPointerCapture(e.pointerId); }catch(err){}
+  pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  if(pointers.size === 1){
+    panState = { sx:e.clientX, sy:e.clientY, vx:view.x, vy:view.y, moved:0 };
+    pinchState = null;
+  } else if(pointers.size === 2){
+    var pts = Array.from(pointers.values());
+    pinchState = { dist: Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y), view:{x:view.x,y:view.y,w:view.w}, mx:(pts[0].x+pts[1].x)/2, my:(pts[0].y+pts[1].y)/2 };
+    panState = null;
+  }
+});
+svg.addEventListener("pointermove", function(e){
+  if(!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  var rect = svg.getBoundingClientRect();
+  if(pinchState && pointers.size === 2){
+    var pts = Array.from(pointers.values());
+    var dist = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+    var pv = pinchState.view;
+    var wx = pv.x + ((pinchState.mx - rect.left)/rect.width) * pv.w;
+    var wy = pv.y + ((pinchState.my - rect.top)/rect.height) * pv.w * ASPECT;
+    var w = Math.min(WORLD_W, Math.max(150, pv.w * (pinchState.dist / Math.max(20, dist))));
+    view = clampView({ x: wx - ((wx-pv.x)/pv.w)*w, y: wy - ((wy-pv.y)/(pv.w*ASPECT))*(w*ASPECT), w:w });
+    suppressClick = true; drawMap(); return;
+  }
+  if(panState){
+    var dx = e.clientX - panState.sx, dy = e.clientY - panState.sy;
+    panState.moved = Math.max(panState.moved, Math.abs(dx) + Math.abs(dy));
+    if(panState.moved > 6) suppressClick = true;
+    var scale = view.w / rect.width;
+    view = clampView({ x: panState.vx - dx*scale, y: panState.vy - dy*scale, w: view.w });
+    drawMap();
+  }
+});
+function pointerEnd(e){
+  pointers.delete(e.pointerId);
+  if(pointers.size === 0){ panState = null; pinchState = null; setTimeout(function(){ suppressClick = false; }, 50); }
+}
+svg.addEventListener("pointerup", pointerEnd);
+svg.addEventListener("pointercancel", pointerEnd);
+svg.addEventListener("wheel", function(e){
+  e.preventDefault();
+  var rect = svg.getBoundingClientRect();
+  var wx = view.x + ((e.clientX - rect.left)/rect.width) * view.w;
+  var wy = view.y + ((e.clientY - rect.top)/rect.height) * view.w * ASPECT;
+  var factor = e.deltaY > 0 ? 1.18 : 0.85;
+  var w = Math.min(WORLD_W, Math.max(150, view.w * factor));
+  view = clampView({ x: wx - ((wx-view.x)/view.w)*w, y: wy - ((wy-view.y)/(view.w*ASPECT))*(w*ASPECT), w:w });
+  drawMap();
+}, { passive:false });
+document.getElementById("mapWrap").addEventListener("contextmenu", function(e){ e.preventDefault(); });
+function zoomAtCenter(f){
+  var cx = view.x + view.w/2, cy = view.y + (view.w*ASPECT)/2;
+  var w = Math.min(WORLD_W, Math.max(150, view.w * f));
+  view = clampView({ x: cx - w/2, y: cy - (w*ASPECT)/2, w:w });
+  drawMap();
+}
+document.getElementById("zoomIn").addEventListener("click", function(){ zoomAtCenter(0.7); });
+document.getElementById("zoomOut").addEventListener("click", function(){ zoomAtCenter(1.4); });
+document.getElementById("zoomReset").addEventListener("click", function(){ view = { x:0, y:0, w:WORLD_W }; drawMap(); });
+
+/* ---------- roster ---------- */
+function buildRankRow(){
+  var s = S(), row = document.getElementById("rankRow");
+  row.setAttribute("aria-label", s.rankFilter);
+  var html = "";
+  ["all"].concat(RANKS).forEach(function(r){
+    html += '<button type="button" data-rank="' + r + '" aria-pressed="' + (rankFilter===r) + '">' + (r==="all" ? esc(s.allRanks) : r) + '</button>';
+  });
+  row.innerHTML = html;
+  Array.prototype.forEach.call(row.querySelectorAll("button"), function(b){
+    b.addEventListener("click", function(){ rankFilter = b.getAttribute("data-rank"); buildRankRow(); renderRoster(); });
+  });
+}
+function buildLevelSelect(){
+  var s = S(), sel = document.getElementById("levelSelect");
+  sel.setAttribute("aria-label", s.levelFilter);
+  var html = '<option value="all">' + esc(s.allLevels) + '</option>';
+  LEVEL_ORDER.forEach(function(lv){
+    if(MEMBERS.some(function(m){ return m.level===lv; }))
+      html += '<option value="' + lv + '"' + (levelFilter===lv ? " selected" : "") + '>' + lv + '</option>';
+  });
+  sel.innerHTML = html;
+}
+function filteredMembers(){
+  var q = search.trim().toLowerCase();
+  var list = MEMBERS.filter(function(m){
+    if(q && m.name.toLowerCase().indexOf(q) === -1) return false;
+    if(rankFilter !== "all" && m.rank !== rankFilter) return false;
+    if(levelFilter !== "all" && m.level !== levelFilter) return false;
+    return true;
+  });
+  var by = {
+    cpDesc: function(a,b){ return b.cp - a.cp; },
+    cpAsc: function(a,b){ return a.cp - b.cp; },
+    name: function(a,b){ return a.name.localeCompare(b.name, "ja"); },
+    slot: function(a,b){ return a.slot - b.slot; }
+  }[sortKey];
+  return list.slice().sort(by);
+}
+function renderRoster(){
+  var s = S(), list = filteredMembers();
+  document.getElementById("showCount").textContent = s.showing(list.length);
+  var ul = document.getElementById("rosterList");
+  if(!list.length){ ul.innerHTML = '<li class="empty">' + esc(s.noMatches) + '</li>'; return; }
+  ul.innerHTML = list.map(function(m){
+    return '<li><button type="button" data-no="' + m.no + '" aria-current="' + (selectedNo===m.no) + '">' +
+      '<span class="no">' + m.no + '</span>' +
+      '<span class="main"><span class="nm"><span class="sw" style="background:' + LEVEL_COLORS[m.level] + '"></span>' + esc(m.name) + '</span>' +
+      '<span class="meta">' + m.rank + '・' + m.level + '・' + gameCoords(m) + '</span></span>' +
+      '<span class="right"><span class="cp">' + fmtOku(m.cp) + '</span><span class="slot">' + esc(s.slotVal(m.slot)) + '</span></span>' +
+      '</button></li>';
+  }).join("");
+  Array.prototype.forEach.call(ul.querySelectorAll("button[data-no]"), function(b){
+    b.addEventListener("click", function(){ selectMember(Number(b.getAttribute("data-no"))); });
+  });
+}
+document.getElementById("searchInput").addEventListener("input", function(e){ search = e.target.value; renderRoster(); });
+document.getElementById("levelSelect").addEventListener("change", function(e){ levelFilter = e.target.value; renderRoster(); });
+document.getElementById("sortSelect").addEventListener("change", function(e){ sortKey = e.target.value; renderRoster(); });
+
+/* ---------- tabs & language ---------- */
+function setTab(t){
+  tab = t;
+  document.getElementById("tabMapBtn").setAttribute("aria-pressed", t==="map");
+  document.getElementById("tabRosterBtn").setAttribute("aria-pressed", t==="roster");
+  document.getElementById("mapView").classList.toggle("hidden", t!=="map");
+  document.getElementById("rosterView").classList.toggle("hidden", t!=="roster");
+  renderDetails();
+  if(t==="map") drawMap(); else renderRoster();
+}
+document.getElementById("tabMapBtn").addEventListener("click", function(){ setTab("map"); });
+document.getElementById("tabRosterBtn").addEventListener("click", function(){ setTab("roster"); });
+
+function applyLang(){
+  var s = S();
+  document.documentElement.lang = lang;
+  document.getElementById("viewOnlyLabel").textContent = s.viewOnly;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function(el){
+    var k = el.getAttribute("data-i18n");
+    if(typeof s[k] === "string") el.textContent = s[k];
+  });
+  document.getElementById("langBar").setAttribute("aria-label", s.langLabel);
+  document.getElementById("navLinks").setAttribute("aria-label", s.relatedTools);
+  document.getElementById("tabsBar").setAttribute("aria-label", s.tabsLabel);
+  var si = document.getElementById("searchInput");
+  si.placeholder = s.searchPh; si.setAttribute("aria-label", s.searchLabel);
+  document.getElementById("zoomIn").setAttribute("aria-label", s.zoomIn);
+  document.getElementById("zoomOut").setAttribute("aria-label", s.zoomOut);
+  var zr = document.getElementById("zoomReset");
+  zr.setAttribute("aria-label", s.zoomReset); zr.textContent = s.zoomResetShort;
+  Array.prototype.forEach.call(document.querySelectorAll("#langBar button"), function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-lang")===lang);
+  });
+  renderStats(); renderLegend(); buildRankRow(); buildLevelSelect(); drawMap(); renderRoster(); renderDetails();
+}
+Array.prototype.forEach.call(document.querySelectorAll("#langBar button"), function(b){
+  b.addEventListener("click", function(){ lang = b.getAttribute("data-lang"); applyLang(); });
+});
+
+applyLang();
+</script>
+</body>
+</html>

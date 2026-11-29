@@ -1,0 +1,1266 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Dark War 両取りスケジュール</title>
+    <script id="hatch-space-target">
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const root = document.documentElement;
+      if (params.get("hatch_target") === "tv") root.dataset.hatchTarget = "tv";
+      const widget = params.get("hatch_view") === "widget";
+      root.dataset.hatchView = widget ? "widget" : "app";
+      if (widget) {
+        root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+        root.dataset.hatchInstance = params.get("hatch_instance") || "";
+        const sizes = ["small", "medium", "large", "watch", "watch_round"];
+        root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+        const style = document.createElement("style");
+        style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+        document.head.prepend(style);
+      }
+    })();
+    </script>
+    <style>
+      :root{
+        color-scheme: dark;
+        --bg:#0f1114;
+        --surface:#191c21;
+        --surface2:#21252c;
+        --border:#2c313a;
+        --text:#eceef1;
+        --muted:#a3aab5;
+        --faint:#7c8592;
+        --amber:#ffb224;
+        --amber-dim:rgba(255,178,36,.14);
+        --green:#4cc38a;
+        --green-dim:rgba(76,195,138,.13);
+        --blue:#5eb1ef;
+        --radius:14px;
+      }
+      *{box-sizing:border-box}
+      html,body{margin:0;padding:0}
+      body{
+        background:var(--bg);
+        color:var(--text);
+        font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+        font-size:16px;
+        line-height:1.6;
+        -webkit-font-smoothing:antialiased;
+      }
+      button{min-height:44px;min-width:44px}
+      .wrap{max-width:880px;margin:0 auto;padding:16px 16px 40px}
+      html[data-hatch-view="widget"] .wrap{display:none}
+      html[data-hatch-view="widget"] #widgetView{display:flex}
+      #widgetView{display:none}
+
+      .lang-bar{display:flex;gap:6px;justify-content:flex-end;margin-bottom:12px;flex-wrap:wrap}
+      .lang-bar button{
+        background:var(--surface);color:var(--muted);border:1px solid var(--border);
+        border-radius:999px;font-size:13px;font-weight:700;padding:6px 14px;cursor:pointer;min-height:36px;min-width:0;
+      }
+      .lang-bar button.active{background:var(--amber);color:#1a1400;border-color:var(--amber)}
+      .lang-bar button:active{opacity:.85}
+
+      .calc-link{
+        display:flex;align-items:center;justify-content:space-between;gap:12px;
+        background:var(--amber-dim);border:1px solid rgba(255,178,36,.55);
+        border-radius:var(--radius);padding:14px 18px;margin-bottom:14px;
+        color:var(--text);text-decoration:none;
+      }
+      .calc-link .cl-main{display:flex;flex-direction:column;gap:1px;min-width:0}
+      .calc-link .cl-label{font-size:17px;font-weight:800;line-height:1.35}
+      .calc-link .cl-sub{font-size:12px;color:var(--muted)}
+      .calc-link .cl-arrow{font-size:22px;font-weight:800;color:var(--amber);flex-shrink:0}
+      .calc-link:active{opacity:.85}
+
+      .now-panel{
+        background:var(--surface);
+        border:1px solid var(--border);
+        border-radius:var(--radius);
+        padding:20px;
+      }
+      .now-top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between}
+      .st-clock{font-variant-numeric:tabular-nums}
+      .st-date{font-size:15px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+      .st-time{font-size:52px;line-height:1.05;font-weight:800;letter-spacing:.01em}
+      .st-time small{font-size:20px;color:var(--muted);font-weight:700;margin-left:6px}
+      .jst-line{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums;margin-top:2px}
+      .count-box{text-align:right}
+      .count-label{font-size:12px;color:var(--muted);font-weight:700}
+      .count-time{font-size:34px;line-height:1.1;font-weight:800;color:var(--amber);font-variant-numeric:tabular-nums}
+      .count-sub{font-size:12px;color:var(--faint)}
+
+      .versus-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+      @media (max-width:560px){.versus-grid{grid-template-columns:1fr}.st-time{font-size:44px}.count-box{text-align:left}}
+      .vs-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+      .vs-card .k{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:4px}
+      .vs-card .v{font-size:21px;font-weight:800;line-height:1.3}
+      .vs-card .en{font-size:12px;color:var(--faint);margin-top:2px}
+      .vs-card .daytag{display:inline-block;font-size:11px;font-weight:800;background:var(--bg);border:1px solid var(--border);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px;color:var(--muted)}
+      .boost-badge{
+        display:none;margin-top:14px;padding:10px 14px;border-radius:10px;
+        background:var(--amber-dim);border:1px solid rgba(255,178,36,.45);
+        color:var(--amber);font-weight:800;font-size:15px;
+      }
+      .boost-badge.on{display:block}
+      .next-line{margin-top:14px;font-size:14px;color:var(--muted)}
+      .next-line b{color:var(--text)}
+      .window-range{font-variant-numeric:tabular-nums}
+
+      .actions{margin-top:18px;border-top:1px solid var(--border);padding-top:16px}
+      .actions h2{font-size:16px;margin:0 0 8px;font-weight:800}
+      .actions h2 .tag-double{color:var(--green)}
+      .actions h2 .tag-single{color:var(--muted)}
+      .actions ul{margin:0;padding-left:20px}
+      .actions li{margin:4px 0}
+      .actions .note{font-size:13px;color:var(--faint);margin-top:8px}
+      .theme-hint{margin-top:14px;padding:10px 14px;border-radius:10px;background:var(--green-dim);border:1px solid rgba(76,195,138,.35);font-size:13.5px;line-height:1.6;color:var(--text)}
+      .theme-hint .th-label{display:inline-block;font-size:11px;font-weight:800;color:var(--green);background:rgba(76,195,138,.18);border-radius:999px;padding:1px 8px;margin-right:8px;vertical-align:1px;white-space:nowrap}
+      .theme-reco{margin-top:10px;padding:10px 14px;border-radius:10px;background:var(--amber-dim);border:1px solid rgba(255,178,36,.4);font-size:14px;line-height:1.6;color:var(--text);font-weight:600}
+      .theme-reco .tr-label{display:inline-block;font-size:11px;font-weight:800;color:var(--amber);background:rgba(255,178,36,.18);border-radius:999px;padding:1px 8px;margin-right:8px;vertical-align:1px;white-space:nowrap}
+
+      .settings{
+        margin-top:14px;background:var(--surface);border:1px solid var(--border);
+        border-radius:var(--radius);padding:14px 20px;
+        display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;
+      }
+      .settings .s-label{font-size:14px;font-weight:700}
+      .settings .s-label span{color:var(--muted);font-weight:400;font-size:13px}
+      .offset-ctrl{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}
+      .offset-ctrl button{
+        background:var(--surface2);color:var(--text);border:1px solid var(--border);
+        border-radius:8px;font-size:15px;font-weight:700;padding:6px 14px;cursor:pointer;
+      }
+      .offset-ctrl button:active{background:var(--border)}
+      .offset-val{font-variant-numeric:tabular-nums;font-weight:800;min-width:118px;text-align:center;font-size:15px}
+      .settings .s-note{flex-basis:100%;font-size:12px;color:var(--faint);margin:0}
+
+      section.block{margin-top:26px}
+      section.block > h2{font-size:18px;font-weight:800;margin:0 0 10px}
+      section.block > h2 .sub{font-size:13px;color:var(--muted);font-weight:400;margin-left:8px}
+      .today-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+      @media (max-width:700px){.today-strip{grid-template-columns:repeat(3,1fr)}}
+      @media (max-width:420px){.today-strip{grid-template-columns:repeat(2,1fr)}}
+      .slot{
+        background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;
+      }
+      .slot .t{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums;font-weight:700}
+      .slot .n{font-size:15px;font-weight:700;margin-top:2px;line-height:1.35}
+      .slot .star{color:var(--amber)}
+      .slot.past{opacity:.45}
+      .slot.current{border-color:var(--amber);background:var(--amber-dim)}
+      .slot.current .t{color:var(--amber)}
+      .slot .state{font-size:11px;color:var(--muted);margin-top:2px}
+      .slot.current .state{color:var(--amber);font-weight:700}
+      .unknown-note{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;color:var(--muted);font-size:14px}
+
+      .table-scroll{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+      table.week{border-collapse:collapse;width:100%;table-layout:fixed}
+      table.week th,table.week td{border-bottom:1px solid var(--border);border-right:1px solid var(--border);padding:9px 6px;text-align:center;vertical-align:middle}
+      table.week th:last-child,table.week td:last-child{border-right:none}
+      table.week tr:last-child td{border-bottom:none}
+      table.week thead th{background:var(--surface2);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;padding:8px 4px}
+      table.week th.day-col,table.week td.day-col{width:52px;background:var(--surface2);font-weight:800;font-size:14px}
+      table.week td.day-col .daynum{display:block;font-size:10px;color:var(--faint);font-weight:700}
+      table.week td{font-size:13px;line-height:1.3}
+      table.week td .star{color:var(--amber);font-weight:800}
+      table.week td.now-cell{background:var(--amber-dim);box-shadow:inset 0 0 0 2px var(--amber);font-weight:800}
+      table.week tr.today-row td.day-col{color:var(--amber)}
+      @media (max-width:560px){
+        table.week td{font-size:11px;padding:7px 3px}
+        table.week th.day-col,table.week td.day-col{width:38px;font-size:12px}
+        table.week thead th{font-size:10px}
+      }
+      .legend{font-size:12px;color:var(--faint);margin-top:8px}
+      .legend .star{color:var(--amber);font-weight:800}
+
+      .ref-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+      @media (max-width:640px){.ref-list{grid-template-columns:1fr}}
+      .ref-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px}
+      .ref-card .rt{font-weight:800;font-size:15px}
+      .ref-card .rt .en{font-size:11px;color:var(--faint);font-weight:400;margin-left:6px}
+      .ref-card p{margin:6px 0 0;font-size:13px;color:var(--muted)}
+      .ref-card p b{color:var(--text)}
+
+      .arms-intro{font-size:13.5px;color:var(--muted);margin:0 0 10px;line-height:1.65}
+      .arms-intro b{color:var(--text)}
+      .arms-groups{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+      @media (max-width:640px){.arms-groups{grid-template-columns:1fr}}
+      .arms-group{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px}
+      .arms-group .gt{font-weight:800;font-size:14px;margin-bottom:6px}
+      .arms-group table{border-collapse:collapse;width:100%}
+      .arms-group td{padding:4px 0;font-size:13px;color:var(--muted);vertical-align:top;line-height:1.45}
+      .arms-group td.pts{text-align:right;font-variant-numeric:tabular-nums;font-weight:800;color:var(--amber);white-space:nowrap;padding-left:12px}
+
+      .officials-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+      @media (max-width:640px){.officials-grid{grid-template-columns:1fr}}
+      .official-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px}
+      .official-card .ot{font-weight:800;font-size:15px}
+      .official-card .ot .en{font-size:11px;color:var(--faint);font-weight:400;margin-left:6px}
+      .official-card .orow{margin:7px 0 0;font-size:13px;color:var(--muted);line-height:1.55}
+      .official-card .orow .olabel{display:inline-block;font-size:11px;font-weight:800;color:var(--amber);background:var(--amber-dim);border-radius:999px;padding:1px 8px;margin-right:6px;vertical-align:1px;white-space:nowrap}
+      .official-card .orow b{color:var(--text)}
+      .officials-rules{margin-top:10px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px 14px}
+      .officials-rules h3{font-size:14px;font-weight:800;margin:0 0 6px}
+      .officials-rules ul{margin:0;padding-left:20px}
+      .officials-rules li{font-size:13px;color:var(--muted);margin:4px 0;line-height:1.6}
+      .officials-rules li b{color:var(--text)}
+
+      footer{margin-top:30px;border-top:1px solid var(--border);padding-top:14px}
+      footer p{font-size:12px;color:var(--faint);margin:4px 0;line-height:1.7}
+
+      html[data-hatch-view="widget"], html[data-hatch-view="widget"] body{height:100%}
+      #widgetView{
+        flex-direction:column;justify-content:center;gap:5px;
+        padding:10px 14px;width:100%;height:100%;overflow:hidden;
+        background:#12151a;border-radius:12px;
+        font-family:inherit;color:#eceef1;
+      }
+      #widgetView .w-head{display:flex;align-items:baseline;gap:10px}
+      #widgetView .w-time{font-size:27px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.05;color:#eceef1}
+      #widgetView .w-date{font-size:11px;color:#a3aab5;font-weight:700;white-space:nowrap}
+      #widgetView .w-row{font-size:13px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #widgetView .w-row .k{color:#a3aab5;font-size:11px;font-weight:700;margin-right:6px}
+      #widgetView .w-row .v{font-weight:800;color:#eceef1}
+      #widgetView .w-boost{color:#ffb224;font-weight:800;font-size:12px;margin-left:6px}
+      #widgetView .w-count{color:#ffb224;font-weight:800;font-variant-numeric:tabular-nums}
+      html[data-hatch-size="small"] #widgetView .w-row{font-size:11.5px}
+      html[data-hatch-size="watch"] #widgetView .w-row,
+      html[data-hatch-size="watch_round"] #widgetView .w-row{font-size:11.5px}
+      html[data-hatch-size="small"] #widgetView .w-time{font-size:22px}
+      html[data-hatch-size="small"] #widgetView{gap:3px;padding:8px 12px}
+      html[data-hatch-size="small"] #widgetView .w-head,
+      html[data-hatch-size="watch"] #widgetView .w-head,
+      html[data-hatch-size="watch_round"] #widgetView .w-head{flex-direction:column;align-items:flex-start;gap:0}
+      html[data-hatch-size="small"] #widgetView .w-date,
+      html[data-hatch-size="watch"] #widgetView .w-date,
+      html[data-hatch-size="watch_round"] #widgetView .w-date{order:-1}
+      html[data-hatch-target="tv"] .wrap{max-width:1200px}
+      html[data-hatch-target="tv"] .st-time{font-size:84px}
+      @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+    </style>
+  </head>
+  <body>
+    <main class="wrap" id="appView">
+      <div class="lang-bar" role="group" aria-label="Language">
+        <button type="button" data-lang-btn="ja">日本語</button>
+        <button type="button" data-lang-btn="en">English</button>
+        <button type="button" data-lang-btn="ko">한국어</button>
+      </div>
+
+      <a class="calc-link" href="https://2rpmdr8sgy-alt.github.io/">
+        <span class="cl-main">
+          <span class="cl-label" id="calcLinkLabel">精密部品カリキュレーターへ</span>
+          <span class="cl-sub" id="calcLinkSub">あと何個・何週間かかるかを計算する</span>
+        </span>
+        <span class="cl-arrow" aria-hidden="true">→</span>
+      </a>
+
+      <section class="now-panel" aria-label="Current status">
+        <div class="now-top">
+          <div class="st-clock">
+            <div class="st-date" id="stDate">—</div>
+            <div class="st-time"><span id="stTime">--:--:--</span><small>ST</small></div>
+            <div class="jst-line" id="jstLine">—</div>
+          </div>
+          <div class="count-box">
+            <div class="count-label" id="countLabel">この窓の終了まで</div>
+            <div class="count-time" id="countTime">--:--:--</div>
+            <div class="count-sub window-range" id="windowRange">—</div>
+          </div>
+        </div>
+
+        <div class="versus-grid">
+          <div class="vs-card">
+            <div class="k" id="duelLabel">今日の同盟対決</div>
+            <div class="v"><span id="duelName">—</span><span class="daytag" id="duelDay">—</span></div>
+            <div class="en" id="duelEn">—</div>
+          </div>
+          <div class="vs-card">
+            <div class="k" id="survLabel">今の生存軍備</div>
+            <div class="v" id="survName">—</div>
+            <div class="en" id="survEn">—</div>
+          </div>
+        </div>
+
+        <div class="boost-badge" id="boostBadge"></div>
+        <p class="next-line" id="nextLine">—</p>
+
+        <div class="actions">
+          <h2 id="actionsTitle">今やるといい行動</h2>
+          <ul id="actionsList"></ul>
+          <p class="note" id="actionsNote"></p>
+        </div>
+
+        <div class="theme-hint" id="themeHintBox"><span class="th-label" id="themeHintLabel">ヒント</span><span id="themeHintText"></span></div>
+        <div class="theme-reco" id="themeRecoBox"><span class="tr-label" id="themeRecoLabel">テーマ変更のおすすめ</span><span id="themeRecoText"></span></div>
+      </section>
+
+      <div class="settings">
+        <div class="s-label"><span id="settingsTitle">サーバー時間の調整</span> <span id="settingsSub">（ゲーム内時計とずれる時だけ）</span></div>
+        <div class="offset-ctrl">
+          <button type="button" id="offsetMinus" aria-label="サーバー時間を1時間戻す">−1h</button>
+          <div class="offset-val" id="offsetVal">UTC−2（±0）</div>
+          <button type="button" id="offsetPlus" aria-label="サーバー時間を1時間進める">＋1h</button>
+          <button type="button" id="offsetReset">リセット</button>
+        </div>
+        <p class="s-note" id="settingsNote"></p>
+      </div>
+
+      <section class="block" aria-label="Today">
+        <h2><span id="todayTitle">今日の軍備の窓</span><span class="sub" id="todaySub"></span></h2>
+        <div class="today-strip" id="todayStrip"></div>
+        <div class="unknown-note" id="todayUnknown" style="display:none"></div>
+      </section>
+
+      <section class="block" aria-label="Weekly schedule">
+        <h2><span id="weeklyTitle">週間スケジュール</span><span class="sub" id="weeklySub">月〜金・ST表記</span></h2>
+        <div class="table-scroll">
+          <table class="week" id="weekTable" aria-label="Weekly rotation"></table>
+        </div>
+        <p class="legend" id="legendText"></p>
+      </section>
+
+      <section class="block" aria-label="State Officials">
+        <h2><span id="officialsTitle">州の官職</span><span class="sub" id="officialsSub">大統領宮殿</span></h2>
+        <div class="officials-grid" id="officialsList"></div>
+        <div class="officials-rules">
+          <h3 id="officialsRulesTitle">官職のルール</h3>
+          <ul id="officialsRulesList"></ul>
+        </div>
+      </section>
+
+      <section class="block" aria-label="Quick reference">
+        <h2><span id="refTitle">両取り早見</span><span class="sub" id="refSub">軍備テーマ × 対決の日</span></h2>
+        <div class="ref-list" id="refList"></div>
+      </section>
+
+      <section class="block" aria-label="Arms Expert tasks">
+        <h2><span id="armsTitle">軍備達人の任務一覧</span><span class="sub" id="armsSub">ゲーム内実測（2026-11-27確認）</span></h2>
+        <p class="arms-intro" id="armsIntro"></p>
+        <div class="arms-groups" id="armsTasks"></div>
+      </section>
+
+      <footer>
+        <p id="footer1"></p>
+        <p id="footer2"></p>
+      </footer>
+    </main>
+
+    <section id="widgetView" aria-label="Current status">
+      <div class="w-head">
+        <div class="w-time" id="wTime">--:--</div>
+        <div class="w-date" id="wDate">—</div>
+      </div>
+      <div class="w-row"><span class="k" id="wDuelLabel">対決</span><span class="v" id="wDuel">—</span></div>
+      <div class="w-row"><span class="k" id="wSurvLabel">軍備</span><span class="v" id="wSurv">—</span><span class="w-boost" id="wBoost" style="display:none">★ブースト中</span></div>
+      <div class="w-row"><span class="k" id="wCountLabel">終了まで</span><span class="w-count" id="wCount">--:--:--</span></div>
+    </section>
+
+    <script>
+    (function(){
+      "use strict";
+
+      var THEMES = {
+        shelter:  { ja:"避難所建設",   en:"Shelter Expansion", ko:"거점 확장" },
+        hero:     { ja:"ヒーロー育成",   en:"Hero Initiative", ko:"영웅" },
+        training: { ja:"兵士集中訓練",   en:"Unit Training", ko:"병사 훈련" },
+        science:  { ja:"科学技術研究",       en:"Age of Science", ko:"연구" },
+        arms:     { ja:"軍備達人", en:"Arms Expert", ko:"무기 전문가" }
+      };
+      var ROTATION = [
+        [ {t:"shelter",s:1},{t:"hero",s:0},{t:"training",s:0},{t:"science",s:1},{t:"arms",s:0},{t:"shelter",s:1} ],
+        [ {t:"hero",s:1},{t:"training",s:0},{t:"science",s:0},{t:"arms",s:0},{t:"shelter",s:0},{t:"hero",s:1} ],
+        [ {t:"training",s:1},{t:"science",s:0},{t:"arms",s:1},{t:"shelter",s:0},{t:"hero",s:0},{t:"training",s:1} ],
+        [ {t:"science",s:0},{t:"arms",s:1},{t:"shelter",s:1},{t:"hero",s:0},{t:"training",s:0},{t:"science",s:0} ],
+        [ {t:"arms",s:1},{t:"shelter",s:1},{t:"hero",s:1},{t:"training",s:1},{t:"science",s:1},{t:"arms",s:1} ]
+      ];
+      var DUEL = {
+        0:{ ja:"結果発表・準備日", en:"No Duel", ko:"결과 발표·준비일", enFull:"No Duel" },
+        1:{ ja:"拠点拡張", en:"Shelter Expansion", ko:"거점 확장", enFull:"Shelter Expansion" },
+        2:{ ja:"ヒーロー", en:"Hero Initiative", ko:"영웅", enFull:"Hero Initiative" },
+        3:{ ja:"前進あるのみ", en:"Keep Progressing", ko:"계속 전진", enFull:"Keep Progressing" },
+        4:{ ja:"武器専門家", en:"Arms Expert", ko:"무기 전문가", enFull:"Arms Expert" },
+        5:{ ja:"総合発展", en:"Holistic Growth", ko:"종합 발전", enFull:"Holistic Growth" },
+        6:{ ja:"敵軍壊滅", en:"Enemy Buster", ko:"적군 섬멸", enFull:"Enemy Buster" }
+      };
+      var WEEK = {
+        ja:["日","月","火","水","木","金","土"],
+        en:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],
+        ko:["일","월","화","수","목","금","토"]
+      };
+      var WEEK_LONG = {
+        ja:["日曜日","月曜日","火曜日","水曜日","木曜日","金曜日","土曜日"],
+        en:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
+        ko:["일요일","월요일","화요일","수요일","목요일","금요일","토요일"]
+      };
+      var MONTH_EN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      var WINDOW_LABELS = ["00–04","04–08","08–12","12–16","16–20","20–24"];
+
+      var UI = {
+        ja:{
+          docTitle:"Dark War 両取りスケジュール",
+          calcLink:"精密部品カリキュレーターへ",
+          calcLinkSub:"あと何個・何週間かかるかを計算する",
+          serverTime:"サーバー時間（ST）",
+          jstLabel:"日本時間",
+          countLabel:"この窓の終了まで",
+          currentWindow:"現在の窓",
+          windowWord:"窓",
+          unconfirmed:"（テーマ未確定）",
+          duelLabel:"今日の同盟対決",
+          survLabel:"今の生存軍備",
+          noDuelTag:"対決なし",
+          boostBadge:"★ VS Boost — 両取りブースト中（対決と軍備が重なる一番濃い窓）",
+          nextPrefix:"次の窓：",
+          todayWord:"今日",
+          startWord:"開始",
+          noData:"データなし",
+          survWeekendSub:"土・日の窓は Z-War トラッカーで確認",
+          nextSat:"土曜の窓（データなし）",
+          checkZwar:"Z-War トラッカーで確認してください",
+          nextUnconfirmed:"テーマ未確定 — Z-War トラッカーで確認してください",
+          settingsTitle:"サーバー時間の調整",
+          settingsSub:"（ゲーム内時計とずれる時だけ）",
+          resetBtn:"リセット",
+          minusAria:"サーバー時間を1時間戻す",
+          plusAria:"サーバー時間を1時間進める",
+          settingsNote:"基準は UTC−2（ゲームのリセット時刻）。調整値はこの端末に保存され、次回開いた時も引き継がれます。",
+          todayTitle:"今日の軍備の窓",
+          todaySubSuffix:"・ST",
+          unknownNote:"土・日は軍備の窓ローテーションの確定データがありません。現在のテーマは <b>Z-War のトラッカー</b> で確認してください。",
+          weeklyTitle:"週間スケジュール",
+          weeklySub:"月〜金・ST表記",
+          weekdayHeader:"曜日",
+          legend:"<span class='star'>★</span> = VS Boost（その日の対決テーマと一致し、両取りが最も濃い窓）。枠で囲まれたセルが「今」の窓です。土曜は対決 Day6（キル）のみ・日曜は対決なしで、軍備の窓は Z-War トラッカーで確認してください。",
+          refTitle:"両取り早見",
+          refSub:"軍備テーマ × 対決の日",
+          armsTitle:"軍備達人の任務一覧",
+          armsSub:"ゲーム内実測（2026-11-27確認）",
+          armsIntro:"生存軍備「軍備達人」の窓でポイントになる任務とそのポイントです。対決 <b>Day4（武器専門家）</b> のタスクはほぼ全部この窓と重なるため、<b>Day4 の軍備達人の窓こそ両取りの本命</b>です。他テーマの詳細は従来通りガイド準拠で、実測値ではありません。",
+          footer1:"データ出典：Z-War と darkwardata のファンガイド（生存軍備ローテーション／同盟対決タスク表）。軍備達人の任務とポイントはゲーム内実測（2026-11-27確認）に差し替え済み。",
+          footer2:"対決の曜日順はサーバーでずれることがあります。週の初めにゲーム内表示と1回照合してください。ST がゲーム内時計とずれる場合は、上の「サーバー時間の調整」で ±1時間ずつ合わせてください。",
+          wDuel:"対決", wSurv:"軍備", wLeft:"終了まで", wBoost:"★ブースト中", wCheck:"Z-Warで確認",
+          slotEnded:"終了", slotNow:"いま", slotNext:"次",
+          satHeading:"今日は両取りなし",
+          satItem:"Day6（敵軍壊滅）は軍備側に対応タスクがありません。対決のキルタスクだけを進める日です。",
+          satNote:"軍備の窓ローテーションも土曜分は未確定です。現在のテーマは Z-War トラッカーで確認してください。",
+          sunHeading:"今日は対決なし",
+          sunItem:"日曜は結果発表・準備日。両取りは発生しません。月曜 Day1 に向けて準備を進める日です。",
+          sunNote:"軍備の日曜分ローテーションは未確定です。現在のテーマは Z-War トラッカーで確認してください。",
+          scienceDoubleHeading:"今の窓：科学技術研究（両取り対象の窓）",
+          scienceSingleHeading:"今の窓：科学技術研究",
+          scienceNoteBase:"科学技術研究の窓の詳細タスクは未確認です。何がポイントになるかは、実行前にゲーム内パネルで確認してください。",
+          scienceNoteExtra:" 科学技術研究の両取りは Day1・Day5 の窓です。",
+          themeHint:"テーマ変更のルール：①利用にはVIP特権の有効化が必要 ②変更すると今のテーマで貯めたポイントと報酬がリセットされる（段階の残り時間は変わらない） ③変更回数は翌日午前0時にリセットされ、繰り越しはできない。毎日、その日の対決Dayややる行動に合うテーマへ寄せて使い切るのが得。",
+          themeHintLabel:"ヒント",
+          recoCaution:"切り替えると今のポイントと報酬がリセットされるので、使うなら「今のテーマの報酬を受け取った後」か「ポイントを貯め始める前」が安全。",
+          recoLabel:"テーマ変更のおすすめ",
+          recoMatch:"今の窓は今日の対決と一致中。変更は余らせると損なので、次にやる行動のテーマへ切り替えて使い切るのがおすすめ（例：次の窓の{next}）",
+          recoMatchNoNext:"今の窓は今日の対決と一致中。変更は余らせると損なので、次にやる行動のテーマへ切り替えて使い切るのがおすすめ",
+          recoWaitUse:"{time}（ST）の窓で{theme}が来て両取りできる。変更はその窓用に残さず、今日やる別の行動のテーマに寄せて使い切るのがおすすめ（繰り越せない）",
+          recoChange:"テーマ変更のおすすめ：{theme}に寄せる（今日の対決と両取り）。繰り越せないので今日中に使う",
+          recoDay5:"テーマ変更のおすすめ：今日やる行動のテーマに寄せて使い切る。精密部品・建築なら{theme}",
+          recoSat:"対決はキルの日で、両取りに合うテーマはない。でも変更は繰り越せないので、今日やる育成行動のテーマに寄せて使い切るのがおすすめ",
+          recoSun:"対決は休みの日。変更は繰り越せないので、今日やる行動のテーマに寄せて使い切るのがおすすめ",
+          doubleHeading:"今やるといい両取り行動",
+          doubleNote:"この行動は同盟対決（{duel}）と生存軍備（{theme}）の両方にポイントが入ります。",
+          boostHeading:"今の窓で進む行動（軍備）",
+          boostNote:"★ VS Boost 表示の窓です。下の行動は生存軍備のポイントになります。対決側の大きな両取りは、早見表の対応Dayの窓が本命です。",
+          singleHeading:"今は両取り対象外 — 軍備だけ進む行動",
+          singleNote:"下の行動は生存軍備だけのポイントです。{theme}の両取りは {days} の窓。急ぎでなければ資源・加速はその窓まで温存すると効率が上がります。",
+          officialsTitle:"州の官職",
+          officialsSub:"大統領宮殿 — 効果がある所は取りに行く",
+          officialsRulesTitle:"官職のルール",
+          effectLabel:"効果",
+          timingLabel:"タイミング",
+          dayJoin:"・",
+          weekdayJoin:"曜"
+        },
+        en:{
+          docTitle:"Dark War Double-Score Schedule",
+          calcLink:"Precision Parts Calculator",
+          calcLinkSub:"See how many parts you still need and how many weeks it takes",
+          serverTime:"Server Time (ST)",
+          jstLabel:"Japan Time",
+          countLabel:"Time left in this window",
+          currentWindow:"Current window",
+          windowWord:"Window",
+          unconfirmed:" (theme unconfirmed)",
+          duelLabel:"Today's Alliance Duel",
+          survLabel:"Current Survival Preparedness",
+          noDuelTag:"No Duel",
+          boostBadge:"★ VS Boost — Double-score boost active (the richest window where Duel & Preparedness overlap)",
+          nextPrefix:"Next window: ",
+          todayWord:"Today",
+          startWord:"starts",
+          noData:"No data",
+          survWeekendSub:"Check Sat/Sun windows in the Z-War tracker",
+          nextSat:"Saturday window (no data)",
+          checkZwar:"— please check the Z-War tracker",
+          nextUnconfirmed:"Theme unconfirmed — please check the Z-War tracker",
+          settingsTitle:"Server time adjustment",
+          settingsSub:"(only if it differs from the in-game clock)",
+          resetBtn:"Reset",
+          minusAria:"Move server time back 1 hour",
+          plusAria:"Move server time forward 1 hour",
+          settingsNote:"Base is UTC−2 (the game's reset time). Your adjustment is saved on this device and kept for next time.",
+          todayTitle:"Today's Preparedness Windows",
+          todaySubSuffix:" · ST",
+          unknownNote:"There is no confirmed rotation data for Sat/Sun Preparedness windows. Please check the current theme in the <b>Z-War tracker</b>.",
+          weeklyTitle:"Weekly Schedule",
+          weeklySub:"Mon–Fri · in ST",
+          weekdayHeader:"Day",
+          legend:"<span class='star'>★</span> = VS Boost (matches that day's Duel theme — the richest double-score window). The outlined cell is the current window. Saturday is Duel Day 6 (kills) only and Sunday has no Duel; check Preparedness windows in the Z-War tracker.",
+          refTitle:"Double-Score Quick Reference",
+          refSub:"Preparedness theme × Duel day",
+          armsTitle:"Arms Expert Task List",
+          armsSub:"Measured in-game (confirmed Nov 27, 2026)",
+          armsIntro:"Tasks that score in the Survival Preparedness “Arms Expert” window, with their points. Almost all of Duel <b>Day 4's (Arms Expert)</b> tasks overlap with this window, so <b>Day 4's Arms Expert windows are the main double-score target</b>. Other themes' details still follow the fan guides and are not measured values.",
+          footer1:"Sources: Z-War and darkwardata fan guides (Survival Preparedness rotation / Alliance Duel task tables). Arms Expert tasks & points have been replaced with values measured in-game (confirmed Nov 27, 2026).",
+          footer2:"The Duel weekday order can shift by server. Check it against the in-game display once at the start of the week. If ST differs from the in-game clock, adjust it in 1-hour steps with “Server time adjustment” above.",
+          wDuel:"Duel", wSurv:"Prep.", wLeft:"Left", wBoost:"★ Boost", wCheck:"Check Z-War",
+          slotEnded:"Done", slotNow:"Now", slotNext:"Next",
+          satHeading:"No double-score today",
+          satItem:"Day 6 (Enemy Buster) has no matching Preparedness tasks. Today is just for Duel kill tasks.",
+          satNote:"Saturday's Preparedness rotation is also unconfirmed. Check the current theme in the Z-War tracker.",
+          sunHeading:"No Duel today",
+          sunItem:"Sunday is results & preparation day. No double-score occurs. Use the day to get ready for Monday Day 1.",
+          sunNote:"Sunday's Preparedness rotation is unconfirmed. Check the current theme in the Z-War tracker.",
+          scienceDoubleHeading:"Current window: Age of Science (double-score window)",
+          scienceSingleHeading:"Current window: Age of Science",
+          scienceNoteBase:"Detailed tasks for the Science window are unconfirmed. Check the in-game panel before acting to see what scores.",
+          scienceNoteExtra:" Science double-scores in Day 1 & Day 5 windows.",
+          themeHint:"Theme change rules: ① VIP privilege must be active to use it ② Changing resets the points and rewards earned under the current theme (the remaining time in the current stage does not change) ③ The number of changes resets at 00:00 the next day and does not carry over. Use it up every day by switching to the theme that matches today's Duel Day or the actions you'll take.",
+          themeHintLabel:"Tip",
+          recoCaution:"Switching resets your current points and rewards, so the safe timing is after you've claimed the current theme's rewards, or before you start earning points.",
+          recoLabel:"Theme Change Pick",
+          recoMatch:"The current window already matches today's Duel. A leftover change is wasted, so switch to the theme of your next action and use it up (e.g. {next}, the next window's theme).",
+          recoMatchNoNext:"The current window already matches today's Duel. A leftover change is wasted, so switch to the theme of your next action and use it up today.",
+          recoWaitUse:"{theme} comes in the {time} (ST) window and will double-score there. Don't hold your change for that window — use it up on another action you'll do today (it doesn't carry over).",
+          recoChange:"Recommended theme change: switch to {theme} (double-scores with today's Duel). It doesn't carry over, so use it today.",
+          recoDay5:"Recommended theme change: match the theme of what you'll do today and use it up. For Precision Parts / building, choose {theme}.",
+          recoSat:"Today's Duel is kills — no theme double-scores with it. But the change doesn't carry over, so switch to the theme of today's growth actions and use it up.",
+          recoSun:"No Duel today. The change doesn't carry over, so switch to the theme of what you'll do today and use it up.",
+          doubleHeading:"Best double-score actions now",
+          doubleNote:"These actions score in both Alliance Duel ({duel}) and Survival Preparedness ({theme}).",
+          boostHeading:"Actions for this window (Preparedness)",
+          boostNote:"This window shows ★ VS Boost. The actions below score Preparedness points. For the big Duel double-score, the matching Day windows in the reference table are the main target.",
+          singleHeading:"Not a double-score window — Preparedness only",
+          singleNote:"The actions below score Preparedness points only. {theme} double-scores in {days} windows. If not urgent, saving resources & speedups until then is more efficient.",
+          officialsTitle:"State Officials",
+          officialsSub:"Presidential Palace — claim the buffs that help",
+          officialsRulesTitle:"How Officials Work",
+          effectLabel:"Effect",
+          timingLabel:"When to claim",
+          dayJoin:" & ",
+          weekdayJoin:""
+        },
+        ko:{
+          docTitle:"Dark War 동시 획득 스케줄",
+          calcLink:"정밀 부품 계산기로",
+          calcLinkSub:"앞으로 몇 개·몇 주가 필요한지 계산하기",
+          serverTime:"서버 시간 (ST)",
+          jstLabel:"일본 시간",
+          countLabel:"현재 창 종료까지",
+          currentWindow:"현재 창",
+          windowWord:"창",
+          unconfirmed:" (테마 미확정)",
+          duelLabel:"오늘의 연맹 대결",
+          survLabel:"현재 생존 군비",
+          noDuelTag:"대결 없음",
+          boostBadge:"★ VS Boost — 동시 획득 부스트 중 (대결과 군비가 겹치는 가장 진한 창)",
+          nextPrefix:"다음 창: ",
+          todayWord:"오늘",
+          startWord:"시작",
+          noData:"데이터 없음",
+          survWeekendSub:"토·일 창은 Z-War 트래커에서 확인",
+          nextSat:"토요일 창 (데이터 없음)",
+          checkZwar:"Z-War 트래커에서 확인하세요",
+          nextUnconfirmed:"테마 미확정 — Z-War 트래커에서 확인하세요",
+          settingsTitle:"서버 시간 조정",
+          settingsSub:"(게임 내 시계와 다를 때만)",
+          resetBtn:"초기화",
+          minusAria:"서버 시간을 1시간 뒤로",
+          plusAria:"서버 시간을 1시간 앞으로",
+          settingsNote:"기준은 UTC−2 (게임 리셋 시각)입니다. 조정값은 이 기기에 저장되어 다음에 열 때도 유지됩니다.",
+          todayTitle:"오늘의 군비 창",
+          todaySubSuffix:" · ST",
+          unknownNote:"토·일은 군비 창 로테이션의 확정 데이터가 없습니다. 현재 테마는 <b>Z-War 트래커</b>에서 확인하세요.",
+          weeklyTitle:"주간 스케줄",
+          weeklySub:"월~금 · ST 표기",
+          weekdayHeader:"요일",
+          legend:"<span class='star'>★</span> = VS Boost (그날의 대결 테마와 일치해 동시 획득이 가장 진한 창). 테두리로 표시된 셀이 '현재' 창입니다. 토요일은 대결 Day6 (킬)만, 일요일은 대결이 없으며, 군비 창은 Z-War 트래커에서 확인하세요.",
+          refTitle:"동시 획득 빠른 참조",
+          refSub:"군비 테마 × 대결 날짜",
+          armsTitle:"무기 전문가 임무 목록",
+          armsSub:"게임 내 실측 (2026-11-27 확인)",
+          armsIntro:"생존 군비 '무기 전문가' 창에서 점수가 되는 임무와 그 포인트입니다. 대결 <b>Day4(무기 전문가)</b>의 임무는 거의 전부 이 창과 겹치므로, <b>Day4의 무기 전문가 창이 동시 획득의 핵심</b>입니다. 다른 테마의 상세는 기존대로 가이드 기준이며 실측값이 아닙니다.",
+          footer1:"데이터 출처: Z-War와 darkwardata 팬 가이드 (생존 군비 로테이션 / 연맹 대결 임무표). 무기 전문가의 임무와 포인트는 게임 내 실측(2026-11-27 확인)으로 교체됨.",
+          footer2:"대결의 요일 순서는 서버에 따라 달라질 수 있습니다. 주 초에 게임 내 표시와 한 번 대조하세요. ST가 게임 내 시계와 다르면 위의 '서버 시간 조정'으로 ±1시간씩 맞추세요.",
+          wDuel:"대결", wSurv:"군비", wLeft:"종료까지", wBoost:"★부스트 중", wCheck:"Z-War에서 확인",
+          slotEnded:"종료", slotNow:"현재", slotNext:"다음",
+          satHeading:"오늘은 동시 획득 없음",
+          satItem:"Day6 (적군 섬멸)는 군비 쪽에 대응 임무가 없습니다. 대결의 킬 임무만 진행하는 날입니다.",
+          satNote:"군비 창 로테이션도 토요일분은 미확정입니다. 현재 테마는 Z-War 트래커에서 확인하세요.",
+          sunHeading:"오늘은 대결 없음",
+          sunItem:"일요일은 결과 발표·준비일입니다. 동시 획득은 발생하지 않습니다. 월요일 Day1을 위해 준비하는 날입니다.",
+          sunNote:"군비의 일요일 로테이션은 미확정입니다. 현재 테마는 Z-War 트래커에서 확인하세요.",
+          scienceDoubleHeading:"현재 창: 연구 (동시 획득 대상 창)",
+          scienceSingleHeading:"현재 창: 연구",
+          scienceNoteBase:"연구 창의 상세 임무는 미확인입니다. 무엇이 점수가 되는지는 실행 전에 게임 내 패널에서 확인하세요.",
+          scienceNoteExtra:" 연구의 동시 획득은 Day1·Day5 창입니다.",
+          themeHint:"테마 변경 규칙: ① 이용하려면 VIP 특권 활성화가 필요합니다 ② 변경하면 현재 테마에서 모은 포인트와 보상이 초기화됩니다 (단계의 남은 시간은 변하지 않음) ③ 변경 횟수는 다음 날 오전 0시에 초기화되며 이월되지 않습니다. 매일 오늘의 대결 Day나 할 행동에 맞는 테마로 바꿔 다 쓰는 것이 이득입니다.",
+          themeHintLabel:"팁",
+          recoCaution:"전환하면 현재 포인트와 보상이 초기화되므로, 사용할 거라면 '현재 테마의 보상을 받은 후'나 '포인트를 모으기 시작하기 전'이 안전합니다.",
+          recoLabel:"테마 변경 추천",
+          recoMatch:"현재 창은 오늘의 대결과 일치 중입니다. 변경을 남기면 손해이므로, 다음에 할 행동의 테마로 바꿔 다 쓰는 것을 추천합니다 (예: 다음 창의 {next}).",
+          recoMatchNoNext:"현재 창은 오늘의 대결과 일치 중입니다. 변경을 남기면 손해이므로, 다음에 할 행동의 테마로 바꿔 오늘 안에 다 쓰는 것을 추천합니다.",
+          recoWaitUse:"{time}(ST) 창에서 {theme}가 와서 동시 획득할 수 있습니다. 변경은 그 창을 위해 남기지 말고, 오늘 할 다른 행동의 테마에 맞춰 다 쓰세요 (이월 불가).",
+          recoChange:"테마 변경 추천: {theme}(으)로 맞추기 (오늘의 대결과 동시 획득). 이월되지 않으므로 오늘 안에 쓰세요.",
+          recoDay5:"테마 변경 추천: 오늘 할 행동의 테마에 맞춰 다 쓰세요. 정밀 부품·건축이라면 {theme}.",
+          recoSat:"대결은 킬의 날이라 동시 획득에 맞는 테마는 없습니다. 그래도 변경은 이월되지 않으므로, 오늘 할 육성 행동의 테마에 맞춰 다 쓰세요.",
+          recoSun:"대결이 쉬는 날입니다. 변경은 이월되지 않으므로, 오늘 할 행동의 테마에 맞춰 다 쓰세요.",
+          doubleHeading:"지금 하면 좋은 동시 획득 행동",
+          doubleNote:"이 행동은 연맹 대결({duel})과 생존 군비({theme}) 양쪽에 점수가 들어갑니다.",
+          boostHeading:"현재 창에서 진행할 행동 (군비)",
+          boostNote:"★ VS Boost 표시 창입니다. 아래 행동은 생존 군비 점수가 됩니다. 대결 쪽의 큰 동시 획득은 빠른 참조표의 대응 Day 창이 핵심입니다.",
+          singleHeading:"지금은 동시 획득 대상 외 — 군비만 진행되는 행동",
+          singleNote:"아래 행동은 생존 군비 점수만 들어갑니다. {theme}의 동시 획득은 {days} 창입니다. 급하지 않다면 자원·가속은 그 창까지 아껴두면 효율이 올라갑니다.",
+          officialsTitle:"주 관직",
+          officialsSub:"대통령 궁전 — 효과가 있는 곳은 맡으러 가기",
+          officialsRulesTitle:"관직 규칙",
+          effectLabel:"효과",
+          timingLabel:"맡을 타이밍",
+          dayJoin:"·",
+          weekdayJoin:"요일"
+        }
+      };
+
+      var ACTIONS = {
+        shelter: {
+          doubleDays:[1,5],
+          items:{
+            ja:["建築・研究の加速を使う","建築CP・研究CPを上げる","知恵の勲章を消費する"],
+            en:["Use building & research speedups","Raise Building CP & Research CP","Spend Medals of Wisdom"],
+            ko:["건축·연구 가속 사용하기","건축 CP·연구 CP 올리기","지혜의 훈장 소비하기"]
+          },
+          day5extra:{
+            ja:"精密部品を建築に使う（軍備600点/個）— Day5 だけの大きな両取り",
+            en:"Use Precision Parts in building (600 pts each in Preparedness) — a big Day 5-only double score",
+            ko:"정밀 부품을 건축에 사용하기 (군비 600점/개) — Day5만의 큰 동시 획득"
+          },
+          note:{ja:"",en:"",ko:""}
+        },
+        hero: {
+          doubleDays:[2,5],
+          items:{
+            ja:["プライム募集を行う","ヒーロー欠片で星上げする"],
+            en:["Do Prime Recruitments","Star up heroes with hero shards"],
+            ko:["프라임 모집 진행하기","영웅 조각으로 별 승급하기"]
+          },
+          note:{ja:"",en:"",ko:""}
+        },
+        training: {
+          doubleDays:[3,5],
+          items:{
+            ja:["兵士を訓練する","兵士を昇級する","訓練加速を使う"],
+            en:["Train troops","Promote troops","Use training speedups"],
+            ko:["병사 훈련하기","병사 승급하기","훈련 가속 사용하기"]
+          },
+          note:{ja:"",en:"",ko:""}
+        },
+        science: {
+          doubleDays:[1,5],
+          items:{
+            ja:["研究系のタスクが対象の窓です（どのタスクが何点かは未確認）"],
+            en:["Research tasks count in this window (exact points unconfirmed)"],
+            ko:["연구 관련 임무가 대상인 창입니다 (어떤 임무가 몇 점인지는 미확인)"]
+          },
+          note:{ja:"",en:"",ko:""}
+        },
+        arms: {
+          doubleDays:[4,5],
+          items:{
+            ja:["チップ宝箱を開ける（オレンジ +180,000 が最大）","精密部品を消費する（+2,700/個）","設計図（+2,430）・チタニウム合金（+1,215）・歯車（+13）を消費する","レーダー事件を完了する（+8,800）","遊走ゾンビを倒す・ジャンボゾンビ集結を発起する（Lv.20以上 +13,750）","任意加速を使う（建築・研究・訓練、1分 +55）"],
+            en:["Open chip chests (orange is the biggest at +180,000)","Use Precision Parts (+2,700 each)","Use Blueprints (+2,430), Titanium Alloy (+1,215) and Gears (+13)","Complete Radar Events (+8,800)","Defeat wandering zombies & start Jumbo Zombie rallies (Lv.20+: +13,750)","Use any speedups (building / research / training, +55 per min)"],
+            ko:["칩 상자 열기 (오렌지 +180,000이 최대)","정밀 부품 사용 (+2,700/개)","설계도 (+2,430)·티타늄 합금 (+1,215)·기어 (+13) 사용","레이더 사건 완료 (+8,800)","방랑 좀비 처치·점보 좀비 집결 발기 (Lv.20 이상 +13,750)","임의 가속 사용 (건축·연구·훈련, 1분 +55)"]
+          },
+          note:{
+            ja:"実測では、対決Day4（武器専門家）のタスクはほぼ全部この軍備達人の窓に入ります — Day4 × 軍備達人こそ両取りの本命。Day5 もこの窓の行動がほぼ全部両取りになります。（ポイントはゲーム内実測・2026-11-27確認）",
+            en:"Measured in-game: almost all of Duel Day 4's (Arms Expert) tasks score in this Arms Expert window itself — Day 4 × Arms Expert is the main double-score window. On Day 5 almost everything in this window also scores double. (Points measured in-game, confirmed Nov 27, 2026)",
+            ko:"실측 결과, 대결 Day4(무기 전문가)의 임무는 거의 전부 이 무기 전문가 창에 들어갑니다 — Day4 × 무기 전문가가 동시 획득의 핵심입니다. Day5도 이 창의 행동이 거의 전부 동시 획득이 됩니다. (포인트는 게임 내 실측·2026-11-27 확인)"
+          }
+        }
+      };
+
+      var REF = [
+        { key:"shelter", en:"Shelter Expansion", desc:{
+          ja:"建築・研究の加速、建築CP・研究CPアップ、知恵の勲章の消費。両取りは <b>Day1・Day5</b>。Day5 は<b>精密部品の建築使用</b>（軍備600点/個）も両取り。",
+          en:"Building & research speedups, Building/Research CP boosts, spending Medals of Wisdom. Double-scores on <b>Day 1 & Day 5</b>. On Day 5, <b>using Precision Parts in building</b> (600 pts each) also double-scores.",
+          ko:"건축·연구 가속, 건축 CP·연구 CP 상승, 지혜의 훈장 소비. 동시 획득은 <b>Day1·Day5</b>. Day5는 <b>정밀 부품의 건축 사용</b>(군비 600점/개)도 동시 획득."
+        }},
+        { key:"hero", en:"Hero Initiative", desc:{
+          ja:"プライム募集、ヒーロー欠片の星上げ。両取りは <b>Day2・Day5</b>。",
+          en:"Prime Recruitments and starring up heroes with shards. Double-scores on <b>Day 2 & Day 5</b>.",
+          ko:"프라임 모집, 영웅 조각 별 승급. 동시 획득은 <b>Day2·Day5</b>."
+        }},
+        { key:"training", en:"Unit Training", desc:{
+          ja:"兵士の訓練・昇級、訓練加速。両取りは <b>Day3・Day5</b>。",
+          en:"Training & promoting troops, training speedups. Double-scores on <b>Day 3 & Day 5</b>.",
+          ko:"병사 훈련·승급, 훈련 가속. 동시 획득은 <b>Day3·Day5</b>."
+        }},
+        { key:"arms", en:"Arms Expert", desc:{
+          ja:"対決 <b>Day4（武器専門家）</b> のタスク（歯車・チタン・設計図・レーダー・ゾンビ・ジャンボ集結）はほぼ全部この窓に入る、<b>両取りの本命</b>。最大はチップ宝箱オレンジ <b>+180,000</b>、精密部品消費 <b>+2,700/個</b>。両取りは <b>Day4・Day5</b>。任務とポイントは<b>ゲーム内実測（2026-11-27確認）</b> — 詳細は下の任務一覧へ。",
+          en:"Almost all of Duel <b>Day 4's (Arms Expert)</b> tasks — gears, titanium, blueprints, radar, zombies, Jumbo rallies — score in this window itself: <b>the main double-score window</b>. Biggest: orange chip chest <b>+180,000</b>; Precision Parts <b>+2,700 each</b>. Double-scores on <b>Day 4 & Day 5</b>. Tasks & points <b>measured in-game (confirmed Nov 27, 2026)</b> — see the task list below.",
+          ko:"대결 <b>Day4(무기 전문가)</b>의 임무(기어·티타늄·설계도·레이더·좀비·점보 집결)는 거의 전부 이 창에 들어가는 <b>동시 획득의 핵심</b>. 최대는 칩 상자 오렌지 <b>+180,000</b>, 정밀 부품 사용 <b>+2,700/개</b>. 동시 획득은 <b>Day4·Day5</b>. 임무와 포인트는 <b>게임 내 실측(2026-11-27 확인)</b> — 자세한 내용은 아래 임무 목록 참조."
+        }},
+        { key:"science", en:"Age of Science", desc:{
+          ja:"研究系タスクの窓。詳細タスクは未確認のため、使う前にゲーム内パネルで確認を。★が付くのは月曜（Day1）と金曜（Day5）。",
+          en:"A window for research tasks. Details are unconfirmed — check the in-game panel before use. ★ appears on Monday (Day 1) and Friday (Day 5).",
+          ko:"연구 관련 임무의 창. 상세 임무는 미확인이므로 사용 전에 게임 내 패널에서 확인하세요. ★는 월요일(Day1)과 금요일(Day5)에 붙습니다."
+        }},
+        { key:"day6", en:"Sat · Sun", title:{ja:"Day6・日曜",en:"Day 6 & Sunday",ko:"Day6·일요일"}, desc:{
+          ja:"土曜 Day6（敵兵撃破）は軍備側に対応タスクがなく<b>両取りなし</b>。日曜は対決なし（結果発表・準備日）。",
+          en:"Saturday Day 6 (enemy kills) has no matching Preparedness tasks — <b>no double-score</b>. Sunday has no Duel (results & preparation day).",
+          ko:"토요일 Day6 (적병 격파)는 군비 쪽에 대응 임무가 없어 <b>동시 획득 없음</b>. 일요일은 대결 없음 (결과 발표·준비일)."
+        }}
+      ];
+
+      var ARMS_TASKS = [
+        { group:{ ja:"チップ宝箱", en:"Chip Chests", ko:"칩 상자" }, rows:[
+          { p:180000, n:{ ja:"オレンジ品質のチップ宝箱を1個開ける", en:"Open 1 orange-quality chip chest", ko:"오렌지 품질 칩 상자 1개 열기" } },
+          { p:38250,  n:{ ja:"パープル品質のチップ宝箱を1個開ける", en:"Open 1 purple-quality chip chest", ko:"퍼플 품질 칩 상자 1개 열기" } },
+          { p:9000,   n:{ ja:"ブルー品質のチップ宝箱を1個開ける", en:"Open 1 blue-quality chip chest", ko:"블루 품질 칩 상자 1개 열기" } },
+          { p:1800,   n:{ ja:"グリーン品質のチップ宝箱を1個開ける", en:"Open 1 green-quality chip chest", ko:"그린 품질 칩 상자 1개 열기" } }
+        ]},
+        { group:{ ja:"素材・アイテムの消費", en:"Using Materials & Items", ko:"소재·아이템 사용" }, rows:[
+          { p:2700, n:{ ja:"精密部品を1個消費する", en:"Use 1 Precision Part", ko:"정밀 부품 1개 사용" } },
+          { p:2430, n:{ ja:"設計図を1枚消費する", en:"Use 1 Blueprint", ko:"설계도 1장 사용" } },
+          { p:1215, n:{ ja:"チタニウム合金を1個消費する", en:"Use 1 Titanium Alloy", ko:"티타늄 합금 1개 사용" } },
+          { p:13,   n:{ ja:"歯車を1つ消費する", en:"Use 1 Gear", ko:"기어 1개 사용" } }
+        ]},
+        { group:{ ja:"レーダー・加速・その他", en:"Radar, Speedups & Other", ko:"레이더·가속·기타" }, rows:[
+          { p:8800, n:{ ja:"レーダー事件を1回完了する", en:"Complete 1 Radar Event", ko:"레이더 사건 1회 완료" } },
+          { p:55,   n:{ ja:"任意加速を1分消費する（建築・研究・訓練）", en:"Use 1 min of any speedup (building / research / training)", ko:"임의 가속 1분 사용 (건축·연구·훈련)" } },
+          { p:10,   n:{ ja:"パックを購入して1ダイヤモンドを獲得する", en:"Earn 1 Diamond by purchasing a pack", ko:"팩을 구매해 다이아몬드 1개 획득" } }
+        ]},
+        { group:{ ja:"遊走ゾンビ", en:"Wandering Zombies", ko:"방랑 좀비" }, rows:[
+          { p:2640, n:{ ja:"Lv.1–10の遊走ゾンビを1体倒す", en:"Defeat 1 wandering zombie Lv.1–10", ko:"Lv.1–10 방랑 좀비 1마리 처치" } },
+          { p:2970, n:{ ja:"Lv.11–20の遊走ゾンビを1体倒す", en:"Defeat 1 wandering zombie Lv.11–20", ko:"Lv.11–20 방랑 좀비 1마리 처치" } },
+          { p:3300, n:{ ja:"Lv.21–30の遊走ゾンビを1体倒す", en:"Defeat 1 wandering zombie Lv.21–30", ko:"Lv.21–30 방랑 좀비 1마리 처치" } },
+          { p:3630, n:{ ja:"Lv.31以上の遊走ゾンビを倒す", en:"Defeat a wandering zombie Lv.31+", ko:"Lv.31 이상 방랑 좀비 처치" } }
+        ]},
+        { group:{ ja:"ジャンボゾンビ集結", en:"Jumbo Zombie Rallies", ko:"점보 좀비 집결" }, rows:[
+          { p:5500,  n:{ ja:"集結を発起してLv.1–4ジャンボゾンビを撃破", en:"Start a rally & defeat a Lv.1–4 Jumbo Zombie", ko:"집결을 발기해 Lv.1–4 점보 좀비 격파" } },
+          { p:6875,  n:{ ja:"集結を発起してLv.5–7ジャンボゾンビを撃破", en:"Start a rally & defeat a Lv.5–7 Jumbo Zombie", ko:"집결을 발기해 Lv.5–7 점보 좀비 격파" } },
+          { p:8250,  n:{ ja:"集結を発起してLv.8–10ジャンボゾンビを撃破", en:"Start a rally & defeat a Lv.8–10 Jumbo Zombie", ko:"집결을 발기해 Lv.8–10 점보 좀비 격파" } },
+          { p:9625,  n:{ ja:"集結を発起してLv.11–13ジャンボゾンビを撃破", en:"Start a rally & defeat a Lv.11–13 Jumbo Zombie", ko:"집결을 발기해 Lv.11–13 점보 좀비 격파" } },
+          { p:11000, n:{ ja:"集結を発起してLv.14–16ジャンボゾンビを撃破", en:"Start a rally & defeat a Lv.14–16 Jumbo Zombie", ko:"집결을 발기해 Lv.14–16 점보 좀비 격파" } },
+          { p:12375, n:{ ja:"集結を発起してLv.17–19ジャンボゾンビを撃破", en:"Start a rally & defeat a Lv.17–19 Jumbo Zombie", ko:"집결을 발기해 Lv.17–19 점보 좀비 격파" } },
+          { p:13750, n:{ ja:"集結を発起してLv.20以上のジャンボゾンビを撃破", en:"Start a rally & defeat a Lv.20+ Jumbo Zombie", ko:"집결을 발기해 Lv.20 이상 점보 좀비 격파" } }
+        ]}
+      ];
+
+      var OFFICIALS = [
+        { key:"agriculture",
+          name:{ ja:"農業長官", en:"Secretary of Agriculture", ko:"농업 장관" },
+          enName:"Secretary of Agriculture",
+          effect:{
+            ja:"採集速度 <b>+35.0%</b>／資源生産量 <b>+20.0%</b>（本人のゲーム画面で確認済み）",
+            en:"Gathering Speed <b>+35.0%</b> / Resource Production <b>+20.0%</b> (confirmed on the in-game screen)",
+            ko:"채집 속도 <b>+35.0%</b> / 자원 생산량 <b>+20.0%</b> (본인 게임 화면에서 확인됨)"
+          },
+          timing:{
+            ja:"<b>採集部隊を出す直前</b>に取る。出発済みの採集には効かない",
+            en:"Claim <b>just before sending out gathering troops</b>. It does not apply to troops already dispatched",
+            ko:"<b>채집 부대를 보내기 직전</b>에 맡기. 이미 출발한 채집에는 적용되지 않음"
+          }
+        },
+        { key:"construction",
+          name:{ ja:"建設長官", en:"Secretary of Construction", ko:"건설 장관" },
+          enName:"Secretary of Construction",
+          effect:{
+            ja:"建物の建築速度 <b>+15.0%</b>／無料建設加速時間 <b>+3,600秒</b>（1時間分）",
+            en:"Building Construction Speed <b>+15.0%</b> / Free Construction Speedup Time <b>+3,600s</b> (1 hour)",
+            ko:"건물 건축 속도 <b>+15.0%</b> / 무료 건설 가속 시간 <b>+3,600초</b> (1시간 분)"
+          },
+          timing:{
+            ja:"大きな建築・工業アップグレードを<b>開始する前</b>に取る。対決 Day1・Day5 の「拠点拡張」窓と重ねると二重に効く",
+            en:"Claim <b>before starting</b> a large building / industry upgrade. Overlapping Duel Day 1 & Day 5 “Shelter Expansion” windows makes it count twice",
+            ko:"큰 건축·공업 업그레이드를 <b>시작하기 전</b>에 맡기. 대결 Day1·Day5의 '거점 확장' 창과 겹치면 이중으로 효과적"
+          }
+        },
+        { key:"science",
+          name:{ ja:"科学長官", en:"Secretary of Science", ko:"과학 장관" },
+          enName:"Secretary of Science",
+          effect:{
+            ja:"科学研究速度 <b>+15.0%</b>／科学研究時間減少 <b>+3,600秒</b>（1時間分）",
+            en:"Scientific Research Speed <b>+15.0%</b> / Scientific Research Time Reduction <b>+3,600s</b> (1 hour)",
+            ko:"과학 연구 속도 <b>+15.0%</b> / 과학 연구 시간 감소 <b>+3,600초</b> (1시간 분)"
+          },
+          timing:{
+            ja:"大きな研究を<b>開始する前</b>に取る",
+            en:"Claim <b>before starting</b> a large research project",
+            ko:"큰 연구를 <b>시작하기 전</b>에 맡기"
+          }
+        },
+        { key:"others",
+          name:{ ja:"その他の官職", en:"Other Officials", ko:"기타 관직" },
+          enName:"Grand Marshal / Supreme General / Secretary of Security",
+          effect:{
+            ja:"大元帥（Grand Marshal）・最高将軍（Supreme General）・安全長官（Secretary of Security）— 戦闘系。効果はゲーム内で確認",
+            en:"Grand Marshal · Supreme General · Secretary of Security — combat-related. Check effects in-game",
+            ko:"대원수(Grand Marshal)·최고 장군(Supreme General)·안전 장관(Secretary of Security) — 전투 계열. 효과는 게임 내에서 확인"
+          },
+          timing:{
+            ja:"戦闘の予定がある時に、効果を確認してから取る",
+            en:"Check the effect and claim when you have combat planned",
+            ko:"전투 예정이 있을 때 효과를 확인하고 맡기"
+          }
+        }
+      ];
+
+      var OFFICIALS_RULES = {
+        ja:[
+          "官職バフは<b>「在任中に開始した行動」</b>に効く。出発済みの採集には後付けで効かない — だから農業長官は採集を出す<b>前</b>に取る",
+          "資源生産量アップのような<b>継続効果は、在任中ずっと効く</b>",
+          "<b>就任後30分は自分から辞任できない</b>。空きは予約リスト（申請）で回ってくる",
+          "対決・軍備の窓と重ねると二重に効く：<b>Day1・Day5 の「拠点拡張」窓で建設長官</b>を取って建築を開始する／<b>採集は対決 Day1 の採集タスクがある日に農業長官</b>と合わせる"
+        ],
+        en:[
+          "Official buffs apply to <b>actions started while you hold the office</b>. They do not apply retroactively to gathering troops already dispatched — so claim Secretary of Agriculture <b>before</b> sending them out",
+          "<b>Ongoing effects</b> such as increased resource production <b>stay active for as long as you hold the office</b>",
+          "<b>You cannot resign on your own for 30 minutes after taking office</b>. Vacancies come around via the reservation list (applications)",
+          "Overlapping a Duel / Preparedness window makes it count twice: claim <b>Secretary of Construction in Day 1 & Day 5 “Shelter Expansion” windows</b> and start building / pair <b>gathering with Secretary of Agriculture on Duel Day 1</b>, when gathering tasks score"
+        ],
+        ko:[
+          "관직 버프는 <b>'재임 중에 시작한 행동'</b>에 적용됩니다. 이미 출발한 채집에는 소급 적용되지 않으므로, 농업 장관은 채집을 보내기 <b>전</b>에 맡으세요",
+          "자원 생산량 증가 같은 <b>지속 효과는 재임 중 계속 적용</b>됩니다",
+          "<b>취임 후 30분간은 스스로 사임할 수 없습니다</b>. 빈자리는 예약 목록(신청)으로 돌아옵니다",
+          "대결·군비 창과 겹치면 이중으로 효과적입니다: <b>Day1·Day5 '거점 확장' 창에서 건설 장관</b>을 맡아 건축을 시작하기 / <b>채집은 대결 Day1 채집 임무가 있는 날에 농업 장관</b>과 맞추기"
+        ]
+      };
+
+      var LS_KEY = "darkwar-st-offset-adj";
+      var LANG_KEY = "darkwar-lang";
+      var offsetAdj = 0;
+      try {
+        var saved = parseInt(localStorage.getItem(LS_KEY), 10);
+        if (!isNaN(saved) && saved >= -12 && saved <= 12) offsetAdj = saved;
+      } catch(e){}
+      var lang = "ja";
+      try {
+        var sl = localStorage.getItem(LANG_KEY);
+        if (sl === "ja" || sl === "en" || sl === "ko") lang = sl;
+      } catch(e){}
+
+      function saveOffset(){ try { localStorage.setItem(LS_KEY, String(offsetAdj)); } catch(e){} }
+      function saveLang(){ try { localStorage.setItem(LANG_KEY, lang); } catch(e){} }
+      function offsetLabel(){
+        var total = -2 + offsetAdj;
+        var sign = total < 0 ? "−" : "＋";
+        var adj = offsetAdj === 0 ? "±0" : (offsetAdj > 0 ? "＋" + offsetAdj : "−" + Math.abs(offsetAdj));
+        return "UTC" + sign + Math.abs(total) + "（" + adj + "）";
+      }
+      function t(){ return UI[lang]; }
+      function themeName(key){ return THEMES[key][lang]; }
+      function duelDayLabel(dow){
+        if (dow === 0) return t().noDuelTag;
+        return "Day" + dow;
+      }
+      function duelName(dow){ return DUEL[dow][lang]; }
+
+      function shiftedDate(offsetHours){
+        var now = new Date();
+        return new Date(now.getTime() + offsetHours * 3600000);
+      }
+      function pad(n){ return (n < 10 ? "0" : "") + n; }
+
+      function getState(){
+        var st = shiftedDate(-2 + offsetAdj);
+        var jst = shiftedDate(9);
+        var dow = st.getUTCDay();
+        var hour = st.getUTCHours();
+        var winIdx = Math.floor(hour / 4);
+        var endHour = (winIdx + 1) * 4;
+        var remainSec = (endHour - hour) * 3600 - st.getUTCMinutes() * 60 - st.getUTCSeconds();
+        if (remainSec < 0) remainSec = 0;
+        var rotIdx = dow - 1;
+        var cell = (rotIdx >= 0 && rotIdx <= 4) ? ROTATION[rotIdx][winIdx] : null;
+        var next = null;
+        if (rotIdx >= 0 && rotIdx <= 4){
+          if (winIdx < 5){
+            next = { dow:dow, winIdx:winIdx+1, cell:ROTATION[rotIdx][winIdx+1], startHour:(winIdx+1)*4, today:true };
+          } else if (rotIdx < 4){
+            next = { dow:dow+1, winIdx:0, cell:ROTATION[rotIdx+1][0], startHour:0, today:false };
+          } else { next = null; }
+        }
+        return { st:st, jst:jst, dow:dow, hour:hour, winIdx:winIdx, remainSec:remainSec, cell:cell, next:next, duel:DUEL[dow] };
+      }
+
+      function fmtCountdown(sec){
+        var h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), s = sec%60;
+        return pad(h) + ":" + pad(m) + ":" + pad(s);
+      }
+      function fmtDate(d, dow){
+        var y=d.getUTCFullYear(), m=d.getUTCMonth()+1, day=d.getUTCDate();
+        if (lang==="en") return MONTH_EN[m-1]+" "+day+", "+y+" ("+WEEK.en[dow]+")";
+        if (lang==="ko") return y+"년 "+m+"월 "+day+"일 ("+WEEK.ko[dow]+")";
+        return y+"年"+m+"月"+day+"日（"+WEEK.ja[dow]+"）";
+      }
+      function fmtJst(jst){
+        var dow=jst.getUTCDay();
+        var hm=pad(jst.getUTCHours())+":"+pad(jst.getUTCMinutes());
+        if (lang==="en") return t().jstLabel+" "+(jst.getUTCMonth()+1)+"/"+jst.getUTCDate()+" ("+WEEK.en[dow]+") "+hm;
+        if (lang==="ko") return t().jstLabel+" "+(jst.getUTCMonth()+1)+"/"+jst.getUTCDate()+" ("+WEEK.ko[dow]+") "+hm;
+        return t().jstLabel+" "+(jst.getUTCMonth()+1)+"/"+jst.getUTCDate()+"（"+WEEK.ja[dow]+"）"+hm;
+      }
+
+      function buildWeekTable(current){
+        var dayNames = lang==="en" ? ["Mon","Tue","Wed","Thu","Fri"] : (lang==="ko" ? ["월","화","수","목","금"] : ["月","火","水","木","金"]);
+        var dayNums  = ["Day1","Day2","Day3","Day4","Day5"];
+        var html = "<thead><tr><th class='day-col'>" + t().weekdayHeader + "</th>";
+        for (var w=0; w<6; w++) html += "<th>" + WINDOW_LABELS[w] + "</th>";
+        html += "</tr></thead><tbody>";
+        for (var d=0; d<5; d++){
+          var isToday = current && (current.dow === d+1);
+          html += "<tr" + (isToday ? " class='today-row'" : "") + ">";
+          html += "<td class='day-col'>" + dayNames[d] + "<span class='daynum'>" + dayNums[d] + "</span></td>";
+          for (var i=0; i<6; i++){
+            var c = ROTATION[d][i];
+            var isNow = isToday && current.winIdx === i;
+            html += "<td" + (isNow ? " class='now-cell'" : "") + ">" + themeName(c.t) + (c.s ? " <span class='star'>★</span>" : "") + "</td>";
+          }
+          html += "</tr>";
+        }
+        html += "</tbody>";
+        document.getElementById("weekTable").innerHTML = html;
+      }
+
+      function buildTodayStrip(state){
+        var strip = document.getElementById("todayStrip");
+        var unknown = document.getElementById("todayUnknown");
+        var rotIdx = state.dow - 1;
+        var sub = "";
+        if (lang==="en") sub = WEEK_LONG.en[state.dow] + t().todaySubSuffix;
+        else if (lang==="ko") sub = WEEK_LONG.ko[state.dow] + t().todaySubSuffix;
+        else sub = WEEK.ja[state.dow] + "曜日" + t().todaySubSuffix;
+        document.getElementById("todaySub").textContent = sub;
+        if (rotIdx < 0 || rotIdx > 4){
+          strip.style.display = "none";
+          unknown.style.display = "block";
+          return;
+        }
+        strip.style.display = "";
+        unknown.style.display = "none";
+        var html = "";
+        for (var i=0; i<6; i++){
+          var c = ROTATION[rotIdx][i];
+          var cls = "slot";
+          var stateTxt = "";
+          if (i < state.winIdx){ cls += " past"; stateTxt = t().slotEnded; }
+          else if (i === state.winIdx){ cls += " current"; stateTxt = t().slotNow; }
+          else if (state.next && i === state.next.winIdx && state.next.today){ stateTxt = t().slotNext; }
+          html += "<div class='" + cls + "'><div class='t'>" + WINDOW_LABELS[i] + "</div>" +
+                  "<div class='n'>" + themeName(c.t) + (c.s ? " <span class='star'>★</span>" : "") + "</div>" +
+                  (stateTxt ? "<div class='state'>" + stateTxt + "</div>" : "") + "</div>";
+        }
+        strip.innerHTML = html;
+      }
+
+      function buildRefList(){
+        var html="";
+        for (var i=0;i<REF.length;i++){
+          var r=REF[i];
+          var title, enLabel;
+          if (r.key==="day6"){ title=r.title[lang]; enLabel=r.en; }
+          else { title=themeName(r.key); enLabel=THEMES[r.key].en; }
+          var sub = (lang==="en") ? THEMES[r.key] ? THEMES[r.key].ja : enLabel : enLabel;
+          if (r.key==="day6") sub = (lang==="en" ? "土・日" : enLabel);
+          html += "<div class='ref-card'><div class='rt'>" + title + "<span class='en'>" + sub + "</span></div><p>" + r.desc[lang] + "</p></div>";
+        }
+        document.getElementById("refList").innerHTML = html;
+      }
+
+      function buildArmsTasks(){
+        var html="";
+        for (var g=0; g<ARMS_TASKS.length; g++){
+          var grp=ARMS_TASKS[g];
+          html += "<div class='arms-group'><div class='gt'>" + grp.group[lang] + "</div><table>";
+          for (var r=0; r<grp.rows.length; r++){
+            var row=grp.rows[r];
+            html += "<tr><td>" + row.n[lang] + "</td><td class='pts'>+" + row.p.toLocaleString("en-US") + "</td></tr>";
+          }
+          html += "</table></div>";
+        }
+        document.getElementById("armsTasks").innerHTML = html;
+      }
+
+      function buildOfficials(){
+        var u=t();
+        var html="";
+        for (var i=0;i<OFFICIALS.length;i++){
+          var o=OFFICIALS[i];
+          var sub = (lang==="en") ? o.name.ja : o.enName;
+          html += "<div class='official-card'><div class='ot'>" + o.name[lang] + "<span class='en'>" + sub + "</span></div>" +
+                  "<p class='orow'><span class='olabel'>" + u.effectLabel + "</span>" + o.effect[lang] + "</p>" +
+                  "<p class='orow'><span class='olabel'>" + u.timingLabel + "</span>" + o.timing[lang] + "</p></div>";
+        }
+        document.getElementById("officialsList").innerHTML = html;
+        var rules = OFFICIALS_RULES[lang] || OFFICIALS_RULES.ja;
+        var rhtml="";
+        for (var j=0;j<rules.length;j++) rhtml += "<li>" + rules[j] + "</li>";
+        document.getElementById("officialsRulesList").innerHTML = rhtml;
+      }
+
+      function applyStatic(){
+        var u=t();
+        document.documentElement.lang = lang==="ko" ? "ko" : (lang==="en" ? "en" : "ja");
+        document.title = u.docTitle;
+        document.getElementById("calcLinkLabel").textContent = u.calcLink;
+        document.getElementById("calcLinkSub").textContent = u.calcLinkSub;
+        document.getElementById("countLabel").textContent = u.countLabel;
+        document.getElementById("duelLabel").textContent = u.duelLabel;
+        document.getElementById("survLabel").textContent = u.survLabel;
+        document.getElementById("boostBadge").textContent = u.boostBadge;
+        document.getElementById("settingsTitle").textContent = u.settingsTitle;
+        document.getElementById("settingsSub").textContent = u.settingsSub;
+        document.getElementById("offsetReset").textContent = u.resetBtn;
+        document.getElementById("offsetMinus").setAttribute("aria-label", u.minusAria);
+        document.getElementById("offsetPlus").setAttribute("aria-label", u.plusAria);
+        document.getElementById("settingsNote").textContent = u.settingsNote;
+        document.getElementById("todayTitle").textContent = u.todayTitle;
+        document.getElementById("todayUnknown").innerHTML = u.unknownNote;
+        document.getElementById("weeklyTitle").textContent = u.weeklyTitle;
+        document.getElementById("weeklySub").textContent = u.weeklySub;
+        document.getElementById("legendText").innerHTML = u.legend;
+        document.getElementById("officialsTitle").textContent = u.officialsTitle;
+        document.getElementById("officialsSub").textContent = u.officialsSub;
+        document.getElementById("officialsRulesTitle").textContent = u.officialsRulesTitle;
+        document.getElementById("refTitle").textContent = u.refTitle;
+        document.getElementById("refSub").textContent = u.refSub;
+        document.getElementById("armsTitle").textContent = u.armsTitle;
+        document.getElementById("armsSub").textContent = u.armsSub;
+        document.getElementById("armsIntro").innerHTML = u.armsIntro;
+        document.getElementById("themeHintLabel").textContent = u.themeHintLabel;
+        document.getElementById("themeHintText").textContent = u.themeHint;
+        document.getElementById("themeRecoLabel").textContent = u.recoLabel;
+        document.getElementById("footer1").textContent = u.footer1;
+        document.getElementById("footer2").textContent = u.footer2;
+        document.getElementById("wDuelLabel").textContent = u.wDuel;
+        document.getElementById("wSurvLabel").textContent = u.wSurv;
+        document.getElementById("wCountLabel").textContent = u.wLeft;
+        document.getElementById("wBoost").textContent = u.wBoost;
+        var btns=document.querySelectorAll("[data-lang-btn]");
+        for (var i=0;i<btns.length;i++){
+          if (btns[i].getAttribute("data-lang-btn")===lang) btns[i].classList.add("active");
+          else btns[i].classList.remove("active");
+        }
+        buildRefList();
+        buildArmsTasks();
+        buildOfficials();
+      }
+
+      var RECO_THEME = { 1:"shelter", 2:"hero", 3:"training", 4:"arms", 5:"shelter" };
+      function renderReco(state){
+        var el = document.getElementById("themeRecoText");
+        if (!el) return;
+        var u = t();
+        var text = "";
+        if (state.dow === 0){
+          text = u.recoSun;
+        } else if (state.dow === 6){
+          text = u.recoSat;
+        } else if (state.dow === 5){
+          text = u.recoDay5.replace("{theme}", themeName("shelter"));
+        } else if (state.cell){
+          var recoKey = RECO_THEME[state.dow];
+          var recoName = themeName(recoKey);
+          if (state.cell.t === recoKey){
+            if (state.next && state.next.cell){
+              text = u.recoMatch.replace("{next}", themeName(state.next.cell.t));
+            } else {
+              text = u.recoMatchNoNext;
+            }
+          } else {
+            var laterIdx = -1;
+            var rotIdx = state.dow - 1;
+            if (rotIdx >= 0 && rotIdx <= 4){
+              for (var i = state.winIdx + 1; i < 6; i++){
+                if (ROTATION[rotIdx][i].t === recoKey){ laterIdx = i; break; }
+              }
+            }
+            if (laterIdx >= 0){
+              var timeStr = pad(laterIdx * 4) + ":00";
+              text = u.recoWaitUse.replace("{time}", timeStr).replace("{theme}", recoName);
+            } else {
+              text = u.recoChange.replace("{theme}", recoName);
+            }
+          }
+        } else {
+          text = u.recoSun;
+        }
+        if (u.recoCaution) text = text ? text + " " + u.recoCaution : u.recoCaution;
+        el.textContent = text;
+      }
+
+      function renderActions(state){
+        var title = document.getElementById("actionsTitle");
+        var list = document.getElementById("actionsList");
+        var note = document.getElementById("actionsNote");
+        var u=t();
+        var items = [], noteText = "", heading = "";
+
+        if (state.dow === 6){
+          heading = '<span class="tag-single">' + u.satHeading + '</span>';
+          items = [u.satItem];
+          noteText = u.satNote;
+        } else if (state.dow === 0){
+          heading = '<span class="tag-single">' + u.sunHeading + '</span>';
+          items = [u.sunItem];
+          noteText = u.sunNote;
+        } else if (state.cell){
+          var spec = ACTIONS[state.cell.t];
+          var isDouble = spec.doubleDays.indexOf(state.dow) >= 0;
+          items = spec.items[lang].slice();
+          if (state.dow === 5 && spec.day5extra) items.push(spec.day5extra[lang]);
+          var extraNote = spec.note[lang] ? " " + spec.note[lang] : "";
+          if (state.cell.t === "science"){
+            heading = isDouble
+              ? '<span class="tag-double">' + u.scienceDoubleHeading + '</span>'
+              : '<span class="tag-single">' + u.scienceSingleHeading + '</span>';
+            noteText = u.scienceNoteBase + (isDouble ? "" : u.scienceNoteExtra);
+          } else if (isDouble){
+            heading = '<span class="tag-double">' + u.doubleHeading + '</span>';
+            var duelStr = duelDayLabel(state.dow) + " " + duelName(state.dow);
+            noteText = u.doubleNote.replace("{duel}", duelStr).replace("{theme}", themeName(state.cell.t)) + extraNote;
+          } else if (state.cell.s){
+            heading = '<span class="tag-single">' + u.boostHeading + '</span>';
+            noteText = u.boostNote + extraNote;
+          } else {
+            heading = '<span class="tag-single">' + u.singleHeading + '</span>';
+            var daysStr = spec.doubleDays.map(function(d){ return "Day" + d; }).join(u.dayJoin);
+            noteText = u.singleNote.replace("{theme}", themeName(state.cell.t)).replace("{days}", daysStr) + extraNote;
+          }
+        }
+        title.innerHTML = heading;
+        var html = "";
+        for (var i=0; i<items.length; i++) html += "<li>" + items[i] + "</li>";
+        list.innerHTML = html;
+        note.textContent = noteText;
+      }
+
+      var lastMinKey = "";
+      function render(){
+        var state = getState();
+        var st = state.st;
+        var u=t();
+        var dateStr = fmtDate(st, state.dow);
+        var timeStr = pad(st.getUTCHours()) + ":" + pad(st.getUTCMinutes()) + ":" + pad(st.getUTCSeconds());
+
+        document.getElementById("stDate").textContent = u.serverTime + " " + dateStr;
+        document.getElementById("stTime").textContent = timeStr;
+        document.getElementById("jstLine").textContent = fmtJst(state.jst);
+        document.getElementById("countTime").textContent = fmtCountdown(state.remainSec);
+        document.getElementById("windowRange").textContent = (state.cell || (state.dow>=1 && state.dow<=5))
+          ? u.currentWindow + " " + WINDOW_LABELS[state.winIdx] + " ST"
+          : u.windowWord + " " + WINDOW_LABELS[state.winIdx] + " ST" + u.unconfirmed;
+
+        document.getElementById("duelName").textContent = duelName(state.dow);
+        document.getElementById("duelDay").textContent = duelDayLabel(state.dow);
+        document.getElementById("duelEn").textContent = lang==="en" ? DUEL[state.dow].ja : DUEL[state.dow].enFull + (state.dow===3 ? (lang==="ja" ? "（訓練・装備）" : lang==="ko" ? " (훈련·장비)" : " (Training & Gear)") : "") + (state.dow===6 ? (lang==="ja" ? "（キル）" : lang==="ko" ? " (킬)" : " (Kills)") : "");
+
+        var survName = document.getElementById("survName");
+        var survEn = document.getElementById("survEn");
+        if (state.cell){
+          survName.innerHTML = themeName(state.cell.t) + (state.cell.s ? " <span style='color:var(--amber)'>★</span>" : "");
+          var subName = lang==="en" ? THEMES[state.cell.t].ja : THEMES[state.cell.t].en;
+          survEn.textContent = subName + " ・ " + WINDOW_LABELS[state.winIdx] + " ST";
+        } else {
+          survName.textContent = u.noData;
+          survEn.textContent = u.survWeekendSub;
+        }
+        document.getElementById("boostBadge").className = "boost-badge" + (state.cell && state.cell.s ? " on" : "");
+
+        var nextLine = document.getElementById("nextLine");
+        if (state.next){
+          var whenStr;
+          if (state.next.today) whenStr = u.todayWord;
+          else if (lang==="en") whenStr = WEEK.en[state.next.dow];
+          else if (lang==="ko") whenStr = WEEK.ko[state.next.dow] + u.weekdayJoin;
+          else whenStr = WEEK.ja[state.next.dow] + u.weekdayJoin;
+          var startStr = pad(state.next.startHour) + ":00 ST";
+          if (lang==="en") nextLine.innerHTML = u.nextPrefix + "<b>" + themeName(state.next.cell.t) + (state.next.cell.s ? " ★" : "") + "</b> (" + whenStr + " " + startStr + " " + u.startWord + ")";
+          else nextLine.innerHTML = u.nextPrefix + "<b>" + themeName(state.next.cell.t) + (state.next.cell.s ? " ★" : "") + "</b>（" + whenStr + " " + startStr + " " + u.startWord + "）";
+        } else if (state.dow >= 1 && state.dow <= 5){
+          nextLine.innerHTML = u.nextPrefix + "<b>" + u.nextSat + "</b> — " + u.checkZwar;
+        } else {
+          nextLine.innerHTML = u.nextPrefix + u.nextUnconfirmed;
+        }
+
+        renderActions(state);
+        renderReco(state);
+
+        document.getElementById("wDate").textContent = "ST " + dateStr;
+        document.getElementById("wTime").textContent = pad(st.getUTCHours()) + ":" + pad(st.getUTCMinutes());
+        document.getElementById("wDuel").textContent = duelDayLabel(state.dow) + " " + duelName(state.dow);
+        var hatchSize = document.documentElement.getAttribute("data-hatch-size") || "";
+        var isSmallWidget = (hatchSize === "small" || hatchSize === "watch" || hatchSize === "watch_round");
+        if (!state.cell){
+          document.getElementById("wSurv").textContent = u.wCheck;
+        } else if (isSmallWidget){
+          document.getElementById("wSurv").textContent = themeName(state.cell.t);
+        } else if (lang !== "ja"){
+          document.getElementById("wSurv").textContent = themeName(state.cell.t) + " (" + WINDOW_LABELS[state.winIdx] + ")";
+        } else {
+          document.getElementById("wSurv").textContent = themeName(state.cell.t) + "（" + WINDOW_LABELS[state.winIdx] + "）";
+        }
+        var wBoostEl = document.getElementById("wBoost");
+        if (state.cell && state.cell.s){
+          wBoostEl.style.display = "inline";
+          wBoostEl.textContent = isSmallWidget ? "★" : u.wBoost;
+        } else {
+          wBoostEl.style.display = "none";
+        }
+        document.getElementById("wCount").textContent = fmtCountdown(state.remainSec);
+
+        var minKey = state.dow + "-" + state.winIdx + "-" + offsetAdj + "-" + lang;
+        if (minKey !== lastMinKey){
+          lastMinKey = minKey;
+          buildWeekTable(state);
+          buildTodayStrip(state);
+        }
+        document.getElementById("offsetVal").textContent = offsetLabel();
+      }
+
+      document.getElementById("offsetMinus").addEventListener("click", function(){
+        if (offsetAdj > -12){ offsetAdj--; saveOffset(); lastMinKey=""; render(); }
+      });
+      document.getElementById("offsetPlus").addEventListener("click", function(){
+        if (offsetAdj < 12){ offsetAdj++; saveOffset(); lastMinKey=""; render(); }
+      });
+      document.getElementById("offsetReset").addEventListener("click", function(){
+        offsetAdj = 0; saveOffset(); lastMinKey=""; render();
+      });
+      var langBtns=document.querySelectorAll("[data-lang-btn]");
+      for (var bi=0; bi<langBtns.length; bi++){
+        (function(btn){
+          btn.addEventListener("click", function(){
+            var v=btn.getAttribute("data-lang-btn");
+            if (v==="ja"||v==="en"||v==="ko"){ lang=v; saveLang(); applyStatic(); lastMinKey=""; render(); }
+          });
+        })(langBtns[bi]);
+      }
+
+      applyStatic();
+      render();
+      setInterval(render, 1000);
+    })();
+    </script>
+  </body>
+</html>
