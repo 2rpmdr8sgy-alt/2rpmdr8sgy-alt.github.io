@@ -1,0 +1,1108 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>精密部品カリキュレーター</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Sans+KR:wght@400;500;700;900&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#171008;
+    --bg2:#1f150a;
+    --panel:#241a10;
+    --panel2:#2e2113;
+    --line:#4a3a22;
+    --line2:#6b532e;
+    --text:#f5ecd9;
+    --muted:#c9b896;
+    --muted2:#9a8563;
+    --amber:#d99a2b;
+    --amber2:#f0c268;
+    --amber-dim:#3a2a10;
+    --copper:#b87333;
+    --red:#e05a4f;
+    --red-bg:#2e1a18;
+    --green:#6fbf7f;
+    --green-bg:#1a2b1a;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:
+      radial-gradient(900px 500px at 85% -80px, rgba(217,154,43,.20), transparent 60%),
+      radial-gradient(760px 460px at -10% 32%, rgba(184,115,51,.16), transparent 62%),
+      radial-gradient(600px 500px at 110% 78%, rgba(120,72,20,.18), transparent 60%),
+      linear-gradient(180deg,#1d1308 0%, #171008 42%, #120b05 100%);
+    color:var(--text);
+    font-family:"Noto Sans JP","Noto Sans KR",system-ui,-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  /* ===== Steampunk animated background (CSS/SVG only, lightweight) ===== */
+  .bg-fx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .bg-fx .pipe-h{position:absolute;left:0;right:0;height:10px;background:linear-gradient(180deg,#5a3d18,#c9973f 38%,#7a551f 62%,#3d2a10);opacity:.55;box-shadow:0 2px 10px rgba(0,0,0,.55)}
+  .bg-fx .pipe-h.top{top:54px}
+  .bg-fx .pipe-h.bot{bottom:120px;height:8px;opacity:.4}
+  .bg-fx .pipe-v{position:absolute;top:0;bottom:0;width:10px;background:linear-gradient(90deg,#5a3d18,#c9973f 38%,#7a551f 62%,#3d2a10);opacity:.45;box-shadow:2px 0 10px rgba(0,0,0,.5)}
+  .bg-fx .pipe-v.left{left:10px}
+  .bg-fx .pipe-v.right{right:10px;opacity:.35}
+  .bg-fx .joint{position:absolute;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#f0c268,#8a5f1e 55%,#3d2a10);box-shadow:0 0 0 3px rgba(61,42,16,.7),0 4px 10px rgba(0,0,0,.6)}
+  .bg-fx .gear{position:absolute;color:#c9973f;opacity:.34;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55))}
+  .bg-fx .gear svg{display:block;width:100%;height:100%}
+  .bg-fx .gear.g1{width:340px;height:340px;top:-90px;right:-70px;animation:gearSpin 70s linear infinite}
+  .bg-fx .gear.g2{width:210px;height:210px;top:120px;right:120px;opacity:.26;animation:gearSpinRev 52s linear infinite}
+  .bg-fx .gear.g3{width:280px;height:280px;bottom:-80px;left:-80px;animation:gearSpinRev 84s linear infinite}
+  .bg-fx .gear.g4{width:150px;height:150px;bottom:190px;left:96px;opacity:.22;animation:gearSpin 44s linear infinite}
+  .bg-fx .gear.g5{width:120px;height:120px;top:46%;left:-34px;opacity:.2;animation:gearSpin 38s linear infinite}
+  @keyframes gearSpin{to{transform:rotate(360deg)}}
+  @keyframes gearSpinRev{to{transform:rotate(-360deg)}}
+  .bg-fx .steam{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(245,236,217,.5) 0%,rgba(220,200,160,.22) 42%,transparent 70%);filter:blur(6px);opacity:0;animation:steamRise linear infinite}
+  .bg-fx .steam.s1{width:90px;height:90px;left:6%;bottom:-110px;animation-duration:17s;animation-delay:0s}
+  .bg-fx .steam.s2{width:130px;height:130px;left:18%;bottom:-150px;animation-duration:22s;animation-delay:5s}
+  .bg-fx .steam.s3{width:70px;height:70px;left:38%;bottom:-90px;animation-duration:15s;animation-delay:9s}
+  .bg-fx .steam.s4{width:150px;height:150px;left:58%;bottom:-170px;animation-duration:25s;animation-delay:2s}
+  .bg-fx .steam.s5{width:84px;height:84px;left:74%;bottom:-100px;animation-duration:18s;animation-delay:12s}
+  .bg-fx .steam.s6{width:110px;height:110px;left:88%;bottom:-130px;animation-duration:20s;animation-delay:7s}
+  .bg-fx .steam.s7{width:60px;height:60px;left:48%;bottom:-80px;animation-duration:13s;animation-delay:3s}
+  .bg-fx .steam.s8{width:100px;height:100px;left:28%;bottom:-120px;animation-duration:19s;animation-delay:14s}
+  @keyframes steamRise{
+    0%{transform:translate3d(0,0,0) scale(.7);opacity:0}
+    12%{opacity:.75}
+    55%{opacity:.5}
+    100%{transform:translate3d(36px,-105vh,0) scale(1.5);opacity:0}
+  }
+  .bg-fx .ember{position:absolute;width:5px;height:5px;border-radius:50%;background:#f0c268;box-shadow:0 0 10px 3px rgba(240,194,104,.55);opacity:0;animation:emberFloat linear infinite}
+  .bg-fx .ember.e1{left:12%;bottom:8%;animation-duration:11s;animation-delay:1s}
+  .bg-fx .ember.e2{left:33%;bottom:4%;animation-duration:14s;animation-delay:6s}
+  .bg-fx .ember.e3{left:66%;bottom:10%;animation-duration:12s;animation-delay:3s}
+  .bg-fx .ember.e4{left:84%;bottom:6%;animation-duration:15s;animation-delay:9s}
+  @keyframes emberFloat{
+    0%{transform:translate3d(0,0,0);opacity:0}
+    15%{opacity:.95}
+    100%{transform:translate3d(-22px,-62vh,0);opacity:0}
+  }
+  .bg-fx .rivets{position:absolute;left:0;right:0;top:0;height:26px;background-image:radial-gradient(circle,#f0c268 2.2px,rgba(0,0,0,.55) 2.8px,transparent 3.4px);background-size:44px 26px;background-position:center;opacity:.5}
+  .wrap{position:relative;z-index:1}
+  @media(max-width:760px){
+    .bg-fx .gear.g1{width:230px;height:230px}
+    .bg-fx .gear.g2{display:none}
+    .bg-fx .gear.g3{width:200px;height:200px}
+    .bg-fx .gear.g4{display:none}
+    .bg-fx .pipe-v.right{display:none}
+  }
+  button,select,input{font:inherit;min-height:44px}
+  .wrap{max-width:980px;margin:0 auto;padding:20px 16px 56px}
+
+  /* Header */
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .lang-switch{display:inline-flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden;background:#171008;box-shadow:inset 0 1px 0 rgba(240,194,104,.25),0 4px 12px rgba(0,0,0,.45)}
+  .lang-switch button{
+    background:transparent;border:0;color:var(--muted);padding:8px 14px;
+    font-size:13px;font-weight:700;cursor:pointer;min-height:40px;line-height:1.2;
+  }
+  .lang-switch button + button{border-left:1px solid var(--line2)}
+  .lang-switch button[aria-pressed="true"]{background:var(--amber);color:#171106}
+  .lang-switch button:focus-visible{outline:2px solid var(--amber2);outline-offset:-2px}
+  .kicker{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:Oswald,sans-serif;letter-spacing:.18em;font-size:11px;font-weight:700;
+    color:var(--amber2);text-transform:uppercase;
+    border:1px solid #8a5f1e;background:#2e2110;
+    padding:6px 10px;border-radius:999px;
+  }
+  .kicker::before{content:"";width:7px;height:7px;background:var(--amber);border-radius:50%;box-shadow:0 0 0 4px rgba(233,166,58,.18)}
+  h1{
+    font-size:clamp(28px,6vw,44px);line-height:1.08;margin:14px 0 10px;font-weight:900;letter-spacing:.01em;
+  }
+  h1 span{color:var(--amber)}
+  .lead{color:var(--muted);font-size:15px;max-width:720px;margin:0}
+  .lead strong{color:var(--text)}
+
+  /* Layout */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  .panel{
+    background:linear-gradient(180deg,#2e2113,#241a10);
+    border:1px solid var(--line2);border-radius:var(--radius);padding:18px;
+    box-shadow:inset 0 1px 0 rgba(240,194,104,.18),inset 0 0 0 1px rgba(0,0,0,.35),0 10px 26px rgba(0,0,0,.45);
+  }
+  .panel h2{
+    margin:0 0 4px;font-size:16px;font-weight:900;display:flex;align-items:center;gap:8px;
+  }
+  .panel h2 .num{
+    font-family:Oswald,sans-serif;font-size:12px;letter-spacing:.1em;color:#0d0f13;
+    background:var(--amber);width:26px;height:26px;border-radius:7px;display:grid;place-items:center;flex-shrink:0;
+  }
+  .panel .sub{margin:0 0 14px;color:var(--muted);font-size:12.5px}
+
+  label.field{display:block;margin-bottom:12px}
+  label.field:last-child{margin-bottom:0}
+  .field-label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px;font-weight:700;margin-bottom:6px}
+  .field-label small{font-weight:400;color:var(--muted2);font-size:11.5px}
+  select,input[type="number"]{
+    width:100%;background:#171008;color:var(--text);border:1px solid var(--line2);
+    border-radius:9px;padding:10px 12px;font-size:16px;outline:none;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.6);
+  }
+  select:focus,input[type="number"]:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(233,166,58,.18)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:420px){.row2{grid-template-columns:1fr}}
+
+  /* bring-along checks */
+  .checks{display:grid;gap:8px}
+  .check{
+    display:flex;gap:10px;align-items:flex-start;
+    background:#1a1208;border:1px solid var(--line);border-radius:10px;padding:11px 12px;cursor:pointer;min-height:48px;
+  }
+  .check:has(input:checked){border-color:var(--amber);background:#2e2110}
+  .check input{width:20px;height:20px;accent-color:var(--amber);margin-top:2px;flex-shrink:0;min-height:20px}
+  .check b{font-size:13.5px;display:block;line-height:1.4}
+  .check span{font-size:12px;color:var(--muted);display:block;line-height:1.45}
+  .check .extra{color:var(--amber2);font-weight:700}
+
+  /* Summary */
+  .summary{
+    margin-top:16px;background:#1a1208;border:1px solid var(--line2);border-radius:var(--radius);
+    padding:18px;position:relative;overflow:hidden;
+    box-shadow:inset 0 1px 0 rgba(240,194,104,.2),0 12px 28px rgba(0,0,0,.5);
+  }
+  .summary::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--amber)}
+  .sum-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media(max-width:760px){.sum-grid{grid-template-columns:1fr 1fr}}
+  .sum-item{background:#241a10;border:1px solid var(--line);border-radius:11px;padding:14px;box-shadow:inset 0 1px 0 rgba(240,194,104,.14)}
+  .sum-item .label{font-size:11.5px;letter-spacing:.06em;color:var(--muted);font-weight:700;text-transform:uppercase}
+  .sum-item .value{font-family:Oswald,sans-serif;font-size:30px;line-height:1.1;font-weight:700;margin-top:4px}
+  .sum-item .value small{font-size:13px;font-family:"Noto Sans JP","Noto Sans KR",sans-serif;color:var(--muted);font-weight:400}
+  .sum-item.highlight{border-color:#8a5f1e;background:#2e2110}
+  .sum-item.highlight .value{color:var(--amber2)}
+  .sum-item.done{border-color:#245236;background:var(--green-bg)}
+  .sum-item.done .value{color:var(--green)}
+  .progress{margin-top:14px}
+  .progress-head{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+  .bar{height:12px;background:#171008;border-radius:999px;overflow:hidden;border:1px solid var(--line2);box-shadow:inset 0 2px 5px rgba(0,0,0,.7)}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#8a5f1e,var(--amber),var(--amber2));border-radius:999px;transition:width .35s ease}
+  .weeks-note{margin-top:10px;font-size:13.5px;color:var(--muted)}
+  .weeks-note strong{color:var(--text);font-size:15px}
+
+  /* Table */
+  .table-wrap{margin-top:16px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:11px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11.5px;letter-spacing:.05em;color:var(--muted);text-transform:uppercase;font-weight:700}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  tr.total td{border-bottom:none;border-top:2px solid var(--line2);font-weight:900;font-size:15px}
+  tr.total td.num{color:var(--amber2)}
+  .badge{
+    display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;vertical-align:middle;margin-left:6px;white-space:nowrap;
+  }
+  .badge-min{background:#2e2113;color:#d8c9a3;border:1px solid var(--line2)}
+  .badge-plus{background:var(--amber-dim);color:var(--amber2);border:1px solid #5a451a}
+  .badge-done{background:var(--green-bg);color:var(--green);border:1px solid #245236}
+  .level-arrow{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+  /* Path */
+  .path{margin-top:16px;display:grid;gap:10px}
+  .step{
+    background:#241a10;border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+    display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:start;
+    box-shadow:inset 0 1px 0 rgba(240,194,104,.12),0 8px 20px rgba(0,0,0,.4);
+  }
+  @media(max-width:560px){.step{grid-template-columns:42px 1fr}.step .step-cost{grid-column:2;text-align:left}}
+  .step-no{
+    font-family:Oswald,sans-serif;font-weight:700;font-size:13px;text-align:center;
+    background:#171008;border:1px solid var(--line2);border-radius:9px;padding:8px 2px;line-height:1.25;
+    box-shadow:inset 0 0 0 2px rgba(0,0,0,.4),inset 0 1px 0 rgba(240,194,104,.3);
+  }
+  .step-no span{display:block;font-size:18px;color:var(--amber2)}
+  .step h3{margin:0 0 4px;font-size:15px}
+  .step p{margin:0;color:var(--muted);font-size:13px}
+  .step p + p{margin-top:2px}
+  .step-cost{font-family:Oswald,sans-serif;font-size:20px;font-weight:700;white-space:nowrap;text-align:right}
+  .step-cost small{display:block;font-family:"Noto Sans JP","Noto Sans KR",sans-serif;font-size:11px;color:var(--muted);font-weight:400}
+  .step.jump{border-color:#8a5f1e;background:linear-gradient(180deg,#33240f,#241a10)}
+  .jump-tag{
+    display:inline-block;background:var(--amber);color:#171106;font-size:11px;font-weight:900;
+    padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:2px;
+  }
+  .step.final{border-color:#245236;background:linear-gradient(180deg,#142019,var(--panel))}
+  .empty{
+    border:1px dashed var(--line2);border-radius:12px;padding:18px;text-align:center;color:var(--muted);font-size:14px;background:#241a10;
+  }
+
+  details.cost-table{margin-top:16px;background:#241a10;border:1px solid var(--line2);border-radius:var(--radius);padding:0;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+  details.cost-table summary{cursor:pointer;padding:16px 18px;font-weight:900;font-size:15px;min-height:52px;display:flex;align-items:center;gap:8px}
+  details.cost-table .inner{padding:0 18px 18px}
+  details.cost-table table{min-width:0}
+  @media(max-width:560px){
+    details.cost-table table{font-size:12.5px}
+    details.cost-table th,details.cost-table td{padding:8px 5px}
+    details.cost-table .inner{padding:0 12px 14px}
+  }
+  .foot{margin-top:22px;color:var(--muted2);font-size:12.5px;line-height:1.7}
+  .foot a{color:var(--amber2)}
+  .reset-btn{
+    background:transparent;color:var(--muted);border:1px solid var(--line2);border-radius:9px;
+    padding:9px 14px;cursor:pointer;font-size:13px;font-weight:700;min-height:44px;
+  }
+  .reset-btn:active{transform:scale(.98)}
+  .actions{display:flex;justify-content:flex-end;margin-top:12px}
+  .cross-nav{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    margin-top:18px;padding:14px 16px;min-height:56px;
+    background:#2e2110;border:1px solid #8a5f1e;border-radius:var(--radius);
+    color:var(--text);text-decoration:none;
+    box-shadow:inset 0 1px 0 rgba(240,194,104,.25),0 8px 20px rgba(0,0,0,.45);
+  }
+  .cross-nav:hover{border-color:var(--amber);background:#3a2a10}
+  .cross-nav:focus-visible{outline:2px solid var(--amber2);outline-offset:2px}
+  .cross-nav-text strong{display:block;font-size:15.5px;font-weight:900;line-height:1.35}
+  .cross-nav-text small{display:block;color:var(--muted);font-size:12.5px;line-height:1.45;margin-top:1px}
+  .cross-nav-arrow{
+    flex-shrink:0;width:38px;height:38px;border-radius:50%;
+    background:var(--amber);color:#171106;display:grid;place-items:center;
+    font-size:18px;font-weight:900;line-height:1;
+  }
+  @media (prefers-reduced-motion: reduce){*{transition:none !important;scroll-behavior:auto !important}.bg-fx .gear,.bg-fx .steam,.bg-fx .ember{animation:none !important}.bg-fx .steam,.bg-fx .ember{opacity:0 !important}}
+</style>
+</head>
+<body>
+<div class="bg-fx" aria-hidden="true">
+  <div class="rivets"></div>
+  <div class="pipe-h top"></div>
+  <div class="pipe-h bot"></div>
+  <div class="pipe-v left"></div>
+  <div class="pipe-v right"></div>
+  <div class="joint" style="top:43px;left:2px"></div>
+  <div class="joint" style="top:43px;right:2px"></div>
+  <div class="gear g1"><svg viewBox="0 0 100 100" fill="currentColor"><g><rect x="46" y="2" width="8" height="14" rx="2"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(30 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(60 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(90 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(120 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(150 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(180 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(210 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(240 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(270 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(300 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(330 50 50)"/><circle cx="50" cy="50" r="36"/><circle cx="50" cy="50" r="17" fill="#171008"/><circle cx="50" cy="50" r="7"/></g></svg></div>
+  <div class="gear g2"><svg viewBox="0 0 100 100" fill="currentColor"><g><rect x="46" y="2" width="8" height="14" rx="2"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(30 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(60 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(90 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(120 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(150 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(180 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(210 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(240 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(270 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(300 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(330 50 50)"/><circle cx="50" cy="50" r="36"/><circle cx="50" cy="50" r="17" fill="#171008"/><circle cx="50" cy="50" r="7"/></g></svg></div>
+  <div class="gear g3"><svg viewBox="0 0 100 100" fill="currentColor"><g><rect x="46" y="2" width="8" height="14" rx="2"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(30 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(60 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(90 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(120 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(150 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(180 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(210 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(240 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(270 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(300 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(330 50 50)"/><circle cx="50" cy="50" r="36"/><circle cx="50" cy="50" r="17" fill="#171008"/><circle cx="50" cy="50" r="7"/></g></svg></div>
+  <div class="gear g4"><svg viewBox="0 0 100 100" fill="currentColor"><g><rect x="46" y="2" width="8" height="14" rx="2"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(45 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(90 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(135 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(180 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(225 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(270 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(315 50 50)"/><circle cx="50" cy="50" r="36"/><circle cx="50" cy="50" r="17" fill="#171008"/><circle cx="50" cy="50" r="7"/></g></svg></div>
+  <div class="gear g5"><svg viewBox="0 0 100 100" fill="currentColor"><g><rect x="46" y="2" width="8" height="14" rx="2"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(45 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(90 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(135 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(180 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(225 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(270 50 50)"/><rect x="46" y="2" width="8" height="14" rx="2" transform="rotate(315 50 50)"/><circle cx="50" cy="50" r="36"/><circle cx="50" cy="50" r="17" fill="#171008"/><circle cx="50" cy="50" r="7"/></g></svg></div>
+  <span class="steam s1"></span><span class="steam s2"></span><span class="steam s3"></span><span class="steam s4"></span><span class="steam s5"></span><span class="steam s6"></span><span class="steam s7"></span><span class="steam s8"></span>
+  <span class="ember e1"></span><span class="ember e2"></span><span class="ember e3"></span><span class="ember e4"></span>
+</div>
+<div class="wrap">
+
+  <div class="topbar">
+    <span class="kicker">Dark War Survival — Industry</span>
+    <div class="lang-switch" role="group" aria-label="Language / 言語 / 언어">
+      <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
+      <button type="button" data-lang="en" aria-pressed="false">English</button>
+      <button type="button" data-lang="ko" aria-pressed="false">한국어</button>
+    </div>
+  </div>
+
+  <h1 data-i18n-html="h1">精密部品<br><span>カリキュレーター</span></h1>
+  <p class="lead" data-i18n-html="lead">監視塔・ギルド・3キャンプの現在レベルから、<strong>目標の監視塔レベルまでに必要な精密部品</strong>を計算します。最低条件の道筋、手持ちを引いた残り、あと何週かかるかまで一気に出ます。</p>
+
+  <a class="cross-nav" href="https://muse.ai/s/dark-war-liang-qu-risukeziyuru-zu6xp6xgbxjxjmxj/g5h3zeWBlk2DzZ0zCqTQbRMqfwzy9VqRXI9VZjA2fFo" target="_blank" rel="noopener noreferrer" data-i18n-aria="nav_to_schedule" aria-label="両取りスケジュールへ">
+    <span class="cross-nav-text"><strong data-i18n="nav_to_schedule">両取りスケジュールへ</strong><small data-i18n="nav_to_schedule_sub">対決×軍備の両取り窓を確認する</small></span>
+    <span class="cross-nav-arrow" aria-hidden="true">→</span>
+  </a>
+
+  <!-- Inputs -->
+  <div class="grid">
+    <section class="panel" aria-labelledby="h-current">
+      <h2 id="h-current"><span class="num">01</span><span data-i18n="p1_title">現在のレベル</span></h2>
+      <p class="sub" data-i18n="p1_sub">5つの建物の今の産業レベル。0 は「Lv.30（まだ産業化していない）」です。</p>
+
+      <label class="field">
+        <span class="field-label"><span data-i18n="f_wt">監視塔</span> <small>Watchtower</small></span>
+        <select id="cur-wt" data-i18n-aria="a_wt" aria-label="監視塔の現在レベル"></select>
+      </label>
+      <label class="field">
+        <span class="field-label"><span data-i18n="f_guild">ギルド</span> <small>Guild</small></span>
+        <select id="cur-guild" data-i18n-aria="a_guild" aria-label="ギルドの現在レベル"></select>
+      </label>
+      <label class="field">
+        <span class="field-label">Blastproof Hall <small data-i18n="camp_fighter">Fighter キャンプ</small></span>
+        <select id="cur-blast" data-i18n-aria="a_blast" aria-label="Blastproof Hallの現在レベル"></select>
+      </label>
+      <label class="field">
+        <span class="field-label">Firearms Vault <small data-i18n="camp_shooter">Shooter キャンプ</small></span>
+        <select id="cur-fire" data-i18n-aria="a_fire" aria-label="Firearms Vaultの現在レベル"></select>
+      </label>
+      <label class="field">
+        <span class="field-label">Motor Workshop <small data-i18n="camp_rider">Rider キャンプ</small></span>
+        <select id="cur-motor" data-i18n-aria="a_motor" aria-label="Motor Workshopの現在レベル"></select>
+      </label>
+    </section>
+
+    <div style="display:grid;gap:16px;align-content:start">
+      <section class="panel" aria-labelledby="h-target">
+        <h2 id="h-target"><span class="num">02</span><span data-i18n="p2_title">目標と手持ち</span></h2>
+        <p class="sub" data-i18n="p2_sub">どこまで上げたいか、今いくつ持っているか、週にいくつ増えるか。</p>
+        <label class="field">
+          <span class="field-label" data-i18n="f_target">目標の監視塔レベル</span>
+          <select id="target-wt" data-i18n-aria="a_target" aria-label="目標の監視塔レベル"></select>
+        </label>
+        <div class="row2">
+          <label class="field">
+            <span class="field-label" data-i18n="f_owned">手持ちの精密部品</span>
+            <input type="number" data-i18n-aria="f_owned" aria-label="手持ちの精密部品" id="owned" min="0" step="1" value="0" inputmode="numeric" placeholder="0">
+          </label>
+          <label class="field">
+            <span class="field-label" data-i18n="f_weekly">週あたりの入手量</span>
+            <input type="number" data-i18n-aria="f_weekly" aria-label="週あたりの入手量" id="weekly" min="0" step="1" value="462" inputmode="numeric" data-i18n-ph="ph_weekly" placeholder="例：462">
+          </label>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-plus">
+        <h2 id="h-plus"><span class="num">03</span><span data-i18n="p3_title">ついでに上げるキャンプ</span></h2>
+        <p class="sub" data-i18n="p3_sub">最低条件より上まで、監視塔と一緒に上げたいキャンプがあればチェック。チェックしたキャンプは目標の監視塔レベルまで上げます。</p>
+        <div class="checks">
+          <label class="check">
+            <input type="checkbox" id="plus-blast" data-i18n-aria="a_plus_blast" aria-label="Blastproof Hallをついでに上げる">
+            <span><b>Blastproof Hall（Fighter）</b><span id="plus-blast-note">最低条件より上まで上げる</span></span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="plus-fire" data-i18n-aria="a_plus_fire" aria-label="Firearms Vaultをついでに上げる">
+            <span><b>Firearms Vault（Shooter）</b><span id="plus-fire-note">最低条件より上まで上げる</span></span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="plus-motor" data-i18n-aria="a_plus_motor" aria-label="Motor Workshopをついでに上げる">
+            <span><b>Motor Workshop（Rider）</b><span id="plus-motor-note">最低条件より上まで上げる</span></span>
+          </label>
+        </div>
+        <div class="actions"><button type="button" class="reset-btn" id="reset" data-i18n="reset">入力をリセット</button></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <section class="summary" aria-live="polite" aria-labelledby="h-result">
+    <h2 id="h-result" style="margin:0 0 14px;font-size:16px;font-weight:900" data-i18n="result_title">計算結果</h2>
+    <div class="sum-grid">
+      <div class="sum-item">
+        <div class="label" data-i18n="sum_total">必要数 合計</div>
+        <div class="value" id="sum-total">0<small> 個</small></div>
+      </div>
+      <div class="sum-item">
+        <div class="label" data-i18n="sum_owned">手持ち</div>
+        <div class="value" id="sum-owned">0<small> 個</small></div>
+      </div>
+      <div class="sum-item highlight" id="remain-box">
+        <div class="label" data-i18n="sum_remain">残り必要数</div>
+        <div class="value" id="sum-remain">0<small> 個</small></div>
+      </div>
+      <div class="sum-item">
+        <div class="label" data-i18n="sum_weeks">到達まで</div>
+        <div class="value" id="sum-weeks">—</div>
+      </div>
+    </div>
+    <div class="progress">
+      <div class="progress-head"><span id="prog-label" data-i18n="prog_label">手持ちでまかなえる割合</span><span id="prog-pct">0%</span></div>
+      <div class="bar" role="progressbar" data-i18n-aria="prog_label" aria-label="手持ちでまかなえる割合" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="prog-bar"><i id="prog-fill" style="width:0%"></i></div>
+    </div>
+    <p class="weeks-note" id="weeks-note"></p>
+  </section>
+
+  <!-- Per building -->
+  <section class="panel table-wrap" aria-labelledby="h-detail">
+    <h2 id="h-detail"><span class="num">04</span><span data-i18n="p4_title">建物ごとの内訳</span></h2>
+    <p class="sub" data-i18n="p4_sub">「必要な到達レベル」は最低条件です。ついで上げを選んだキャンプは目標レベルまで引き上げています。</p>
+    <div style="overflow-x:auto">
+    <table>
+      <thead>
+        <tr><th data-i18n="th_building">建物</th><th data-i18n="th_fromto">現在 → 到達</th><th class="num" data-i18n="th_needed">必要数</th></tr>
+      </thead>
+      <tbody id="detail-body"></tbody>
+    </table>
+    </div>
+  </section>
+
+  <!-- Path -->
+  <section style="margin-top:22px" aria-labelledby="h-path">
+    <h2 id="h-path" style="font-size:19px;font-weight:900;margin:0 0 4px" data-i18n="path_title">レベルごとの道筋</h2>
+    <p style="color:var(--muted);font-size:13px;margin:0" data-i18n-html="path_intro">監視塔を1つ上げるたびに、先に満たす条件（ギルドと指定キャンプ）も一緒に表示しています。キャンプは自分の番が来ると<strong style="color:var(--amber2)">最大3レベル分を一気に払う</strong>ことになるので、そのステップを目立たせています。</p>
+    <div class="path" id="path"></div>
+  </section>
+
+  <!-- Cost table -->
+  <details class="cost-table">
+    <summary data-i18n="cost_summary">レベル別コスト表を見る（1レベル分の精密部品数）</summary>
+    <div class="inner">
+      <table>
+        <thead><tr><th data-i18n="ct_level">上げるレベル</th><th class="num" data-i18n="f_wt">監視塔</th><th class="num" data-i18n="ct_camp">各キャンプ共通</th><th class="num" data-i18n="f_guild">ギルド</th></tr></thead>
+        <tbody id="cost-body"></tbody>
+      </table>
+      <p style="font-size:12.5px;color:var(--muted);margin:12px 0 0" data-i18n="cost_note">コストは「5ノッチ合計で1レベル分」の数値です。現在レベル0（Lv.30）から i1 へ上げる場合、その建物の「i1」の値を払います。キャンプ3種は同レベルなら同コストです。</p>
+    </div>
+  </details>
+
+  <details class="cost-table">
+    <summary data-i18n="rot_summary">前提条件のローテーション</summary>
+    <div class="inner">
+      <p style="font-size:13.5px;color:var(--muted);margin:0 0 10px" data-i18n="rot_intro">監視塔をレベル N へ上げるには、ギルドが i(N−1) 以上、かつ下表の指定キャンプが指定レベル以上である必要があります。</p>
+      <div>
+      <table>
+        <thead><tr><th data-i18n="f_wt">監視塔</th><th data-i18n="rot_guild">ギルド条件</th><th data-i18n="rot_camp">キャンプ条件</th></tr></thead>
+        <tbody>
+          <tr><td>i1</td><td data-i18n="rot_none">不要</td><td data-i18n="rot_r1">Blastproof Hall — Lv.30で可</td></tr>
+          <tr><td>i2</td><td data-i18n="rot_g1">i1 以上</td><td>Firearms Vault i1</td></tr>
+          <tr><td>i3</td><td data-i18n="rot_g2">i2 以上</td><td>Motor Workshop i2</td></tr>
+          <tr><td>i4</td><td data-i18n="rot_g3">i3 以上</td><td>Blastproof Hall i3</td></tr>
+          <tr><td>i5</td><td data-i18n="rot_g4">i4 以上</td><td>Firearms Vault i4</td></tr>
+          <tr><td>i6</td><td data-i18n="rot_g5">i5 以上</td><td>Motor Workshop i5</td></tr>
+          <tr><td>i7</td><td data-i18n="rot_g6">i6 以上</td><td>Blastproof Hall i6</td></tr>
+          <tr><td>i8</td><td data-i18n="rot_g7">i7 以上</td><td>Firearms Vault i7</td></tr>
+          <tr><td>i9</td><td data-i18n="rot_g8">i8 以上</td><td>Motor Workshop i8</td></tr>
+          <tr><td>i10</td><td data-i18n="rot_g9">i9 以上</td><td>Blastproof Hall i9</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin:12px 0 0" data-i18n="rot_check">検算：全部 Lv.30 から最低条件だけで進めると i8 まで 24,350個 / i9 まで 28,950個 / i10 まで 34,400個。監視塔単独で i10 まで 15,800個、ギルド i9 まで 3,450個、キャンプ3つ合計（最低条件）15,150個。</p>
+    </div>
+  </details>
+
+  <p class="foot" data-i18n-html="foot">非公式ツールです。<br>入力はこのページの中だけで計算され、どこにも送信されません。</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  // Level cost per 1 level (index = level, 0 unused)
+  var WT    = [0, 900,1100,1300,1550,1850,1500,1600,1750,2000,2250];
+  var CAMP  = [0, 400, 450, 550, 650, 800, 600, 700, 800,1100,1500];
+  var GUILD = [0, 250, 250, 300, 350, 450, 350, 400, 500, 600, 750];
+
+  var CAMP_NAMES = {
+    blast: "Blastproof Hall",
+    fire:  "Firearms Vault",
+    motor: "Motor Workshop"
+  };
+  var CAMP_SUB = { blast:"Fighter", fire:"Shooter", motor:"Rider" };
+
+  // Watchtower level N -> required camp + level
+  var ROTATION = {
+    1:{camp:"blast", level:0},
+    2:{camp:"fire",  level:1},
+    3:{camp:"motor", level:2},
+    4:{camp:"blast", level:3},
+    5:{camp:"fire",  level:4},
+    6:{camp:"motor", level:5},
+    7:{camp:"blast", level:6},
+    8:{camp:"fire",  level:7},
+    9:{camp:"motor", level:8},
+    10:{camp:"blast",level:9}
+  };
+
+  var I18N = {
+    ja: {
+      doc_title: "精密部品カリキュレーター",
+      nav_to_schedule: "両取りスケジュールへ",
+      nav_to_schedule_sub: "対決×軍備の両取り窓を確認する",
+      h1: "精密部品<br><span>カリキュレーター</span>",
+      lead: "監視塔・ギルド・3キャンプの現在レベルから、<strong>目標の監視塔レベルまでに必要な精密部品</strong>を計算します。最低条件の道筋、手持ちを引いた残り、あと何週かかるかまで一気に出ます。",
+      p1_title: "現在のレベル",
+      p1_sub: "5つの建物の今の産業レベル。0 は「Lv.30（まだ産業化していない）」です。",
+      f_wt: "監視塔",
+      f_guild: "ギルド",
+      camp_fighter: "Fighter キャンプ",
+      camp_shooter: "Shooter キャンプ",
+      camp_rider: "Rider キャンプ",
+      a_wt: "監視塔の現在レベル",
+      a_guild: "ギルドの現在レベル",
+      a_blast: "Blastproof Hallの現在レベル",
+      a_fire: "Firearms Vaultの現在レベル",
+      a_motor: "Motor Workshopの現在レベル",
+      a_target: "目標の監視塔レベル",
+      a_plus_blast: "Blastproof Hallをついでに上げる",
+      a_plus_fire: "Firearms Vaultをついでに上げる",
+      a_plus_motor: "Motor Workshopをついでに上げる",
+      p2_title: "目標と手持ち",
+      p2_sub: "どこまで上げたいか、今いくつ持っているか、週にいくつ増えるか。",
+      f_target: "目標の監視塔レベル",
+      f_owned: "手持ちの精密部品",
+      f_weekly: "週あたりの入手量",
+      ph_weekly: "例：462",
+      p3_title: "ついでに上げるキャンプ",
+      p3_sub: "最低条件より上まで、監視塔と一緒に上げたいキャンプがあればチェック。チェックしたキャンプは目標の監視塔レベルまで上げます。",
+      reset: "入力をリセット",
+      result_title: "計算結果",
+      sum_total: "必要数 合計",
+      sum_owned: "手持ち",
+      sum_remain: "残り必要数",
+      sum_weeks: "到達まで",
+      prog_label: "手持ちでまかなえる割合",
+      p4_title: "建物ごとの内訳",
+      p4_sub: "「必要な到達レベル」は最低条件です。ついで上げを選んだキャンプは目標レベルまで引き上げています。",
+      th_building: "建物",
+      th_fromto: "現在 → 到達",
+      th_needed: "必要数",
+      path_title: "レベルごとの道筋",
+      path_intro: "監視塔を1つ上げるたびに、先に満たす条件（ギルドと指定キャンプ）も一緒に表示しています。キャンプは自分の番が来ると<strong style=\"color:var(--amber2)\">最大3レベル分を一気に払う</strong>ことになるので、そのステップを目立たせています。",
+      cost_summary: "レベル別コスト表を見る（1レベル分の精密部品数）",
+      ct_level: "上げるレベル",
+      ct_camp: "各キャンプ共通",
+      cost_note: "コストは「5ノッチ合計で1レベル分」の数値です。現在レベル0（Lv.30）から i1 へ上げる場合、その建物の「i1」の値を払います。キャンプ3種は同レベルなら同コストです。",
+      rot_summary: "前提条件のローテーション",
+      rot_intro: "監視塔をレベル N へ上げるには、ギルドが i(N−1) 以上、かつ下表の指定キャンプが指定レベル以上である必要があります。",
+      rot_guild: "ギルド条件",
+      rot_camp: "キャンプ条件",
+      rot_none: "不要",
+      rot_r1: "Blastproof Hall — Lv.30で可",
+      rot_g1: "i1 以上", rot_g2: "i2 以上", rot_g3: "i3 以上", rot_g4: "i4 以上", rot_g5: "i5 以上",
+      rot_g6: "i6 以上", rot_g7: "i7 以上", rot_g8: "i8 以上", rot_g9: "i9 以上",
+      rot_check: "検算：全部 Lv.30 から最低条件だけで進めると i8 まで 24,350個 / i9 まで 28,950個 / i10 まで 34,400個。監視塔単独で i10 まで 15,800個、ギルド i9 まで 3,450個、キャンプ3つ合計（最低条件）15,150個。",
+      foot: "非公式ツールです。<br>入力はこのページの中だけで計算され、どこにも送信されません。",
+      unit_small: " 個",
+      opt_target: function(v){ return "i"+v+" を目指す"; },
+      opt_zero: "Lv.30（0）",
+      cost_raise: function(v){ return "<strong>i"+v+"</strong> へ上げる"; },
+      b_wt_sub: "Watchtower",
+      b_guild_sub: "Guild",
+      badge_plus: "ついで上げ",
+      badge_min: "最低条件",
+      badge_done: "条件クリア",
+      total_row: "合計",
+      plus_note_default: "最低条件より上まで上げる",
+      plus_note_capped: function(t){ return "この目標では最低条件がすでに i"+t+" 相当です"; },
+      plus_note: function(mn, t, extra){
+        return "最低 i"+mn+" → i"+t+" まで。追加分は最大 <span class='extra'>+"+extra+"個</span>（現在レベルにより変動）";
+      },
+      weeks_reached: "到達済み",
+      weeks_zero: "0 週",
+      weeks_value: function(w){ return "約 "+w+"<small> 週</small>"; },
+      note_reached: "目標レベルに<strong>すでに到達しています</strong>。目標を上げるか、現在レベルを確認してください。",
+      note_now: "手持ちだけで<strong>今すぐ到達できます</strong>。",
+      note_noweekly: "週あたりの入手量を入れると、到達までの週数を計算します。",
+      note_weeks: function(weekly, remain, weeks, months){
+        return "週 <strong>"+weekly+"個</strong> ペースなら、残り "+remain+"個 で <strong>約"+weeks+"週（約"+months+"か月）</strong> かかります。イベントやパックで入手量が増えれば前倒しできます。";
+      },
+      path_empty: function(t){ return "監視塔はすでに目標レベル（i"+t+"）以上です。下の内訳は他の建物の不足分だけを表示しています。"; },
+      step_wt: "監視塔",
+      jump_tag: "跳ねるステップ",
+      line_guild: function(from, need, cost){ return "先にギルドを "+from+" → i"+need+" へ（+"+cost+"個）"; },
+      line_camp: function(name, sub, from, need, cost, jump){
+        return "先に "+name+"（"+sub+"）を "+from+" → i"+need+" へ（+"+cost+"個）"+(jump ? " — "+jump+"レベル分を一気に払う" : "");
+      },
+      line_camp_ok0: function(name){ return name+" は Lv.30 のままで条件クリア"; },
+      line_camp_ok: function(name, need){ return name+" はすでに i"+need+" 以上で条件クリア"; },
+      line_wt: function(from, n, cost){ return "監視塔を "+from+" → i"+n+" へ（+"+cost+"個）"; },
+      step_cost_unit: "個 / このステップ",
+      extra_title: "ついで上げ（任意）",
+      extra_line: function(name, sub, from, to, cost){ return name+"（"+sub+"）を "+from+" → i"+to+" へ（+"+cost+"個）"; },
+      extra_note: "最低条件には含まれません。本命キャンプを伸ばしたい場合だけ払う分です。",
+      extra_cost_unit: "個 / 追加分"
+    },
+    en: {
+      doc_title: "Precision Parts Calculator",
+      nav_to_schedule: "To Double-Score Schedule",
+      nav_to_schedule_sub: "Check the Duel × Preparedness double-score windows",
+      h1: "Precision Parts<br><span>Calculator</span>",
+      lead: "Enter the current levels of your Watchtower, Guild, and 3 camps to calculate the <strong>precision parts needed to reach your target Watchtower level</strong> — the minimum-requirement path, what remains after your stock, and how many weeks it will take, all at once.",
+      p1_title: "Current levels",
+      p1_sub: "The current industry level of each of the 5 buildings. 0 means Lv.30 (not yet industrialized).",
+      f_wt: "Watchtower",
+      f_guild: "Guild",
+      camp_fighter: "Fighter camp",
+      camp_shooter: "Shooter camp",
+      camp_rider: "Rider camp",
+      a_wt: "Current Watchtower level",
+      a_guild: "Current Guild level",
+      a_blast: "Current Blastproof Hall level",
+      a_fire: "Current Firearms Vault level",
+      a_motor: "Current Motor Workshop level",
+      a_target: "Target Watchtower level",
+      a_plus_blast: "Also raise Blastproof Hall",
+      a_plus_fire: "Also raise Firearms Vault",
+      a_plus_motor: "Also raise Motor Workshop",
+      p2_title: "Target & stock",
+      p2_sub: "How far you want to go, how many parts you have now, and how many you gain per week.",
+      f_target: "Target Watchtower level",
+      f_owned: "Precision parts on hand",
+      f_weekly: "Parts gained per week",
+      ph_weekly: "e.g. 462",
+      p3_title: "Camps to raise along the way",
+      p3_sub: "Check any camp you want to raise above the minimum alongside the Watchtower. Checked camps are raised to the target Watchtower level.",
+      reset: "Reset inputs",
+      result_title: "Results",
+      sum_total: "Total needed",
+      sum_owned: "On hand",
+      sum_remain: "Still needed",
+      sum_weeks: "Time to reach",
+      prog_label: "Share covered by your stock",
+      p4_title: "Breakdown by building",
+      p4_sub: "The “required level” is the minimum requirement. Camps chosen for bring-along are raised to the target level.",
+      th_building: "Building",
+      th_fromto: "Current → Target",
+      th_needed: "Needed",
+      path_title: "Step-by-step path",
+      path_intro: "Each Watchtower step also lists the prerequisites to meet first (Guild and the designated camp). A camp pays for <strong style=\"color:var(--amber2)\">up to 3 levels at once</strong> when its turn comes, so those steps are highlighted.",
+      cost_summary: "View the per-level cost table (parts per level)",
+      ct_level: "Level raised",
+      ct_camp: "Each camp (same)",
+      cost_note: "Costs are per level, as the total of all 5 notches. Going from level 0 (Lv.30) to i1 costs that building's “i1” value. All 3 camps share the same cost at the same level.",
+      rot_summary: "Prerequisite rotation",
+      rot_intro: "To raise the Watchtower to level N, the Guild must be at least i(N−1) and the designated camp below must be at or above the listed level.",
+      rot_guild: "Guild req.",
+      rot_camp: "Camp req.",
+      rot_none: "None",
+      rot_r1: "Blastproof Hall — Lv.30 is fine",
+      rot_g1: "i1 or higher", rot_g2: "i2 or higher", rot_g3: "i3 or higher", rot_g4: "i4 or higher", rot_g5: "i5 or higher",
+      rot_g6: "i6 or higher", rot_g7: "i7 or higher", rot_g8: "i8 or higher", rot_g9: "i9 or higher",
+      rot_check: "Check: starting from all Lv.30 on minimum requirements only — 24,350 parts to i8 / 28,950 to i9 / 34,400 to i10. Watchtower alone to i10: 15,800; Guild to i9: 3,450; the 3 camps combined (minimum): 15,150.",
+      foot: "An unofficial tool.<br>Your inputs are calculated only within this page and are never sent anywhere.",
+      unit_small: " parts",
+      opt_target: function(v){ return "Aim for i"+v; },
+      opt_zero: "Lv.30 (0)",
+      cost_raise: function(v){ return "Raise to <strong>i"+v+"</strong>"; },
+      b_wt_sub: "",
+      b_guild_sub: "",
+      badge_plus: "Bring-along",
+      badge_min: "Minimum",
+      badge_done: "Done",
+      total_row: "Total",
+      plus_note_default: "Raise above the minimum requirement",
+      plus_note_capped: function(t){ return "For this target, the minimum requirement is already i"+t+"."; },
+      plus_note: function(mn, t, extra){
+        return "Minimum i"+mn+" → up to i"+t+". Extra is at most <span class='extra'>+"+extra+" parts</span> (depends on current level)";
+      },
+      weeks_reached: "Reached",
+      weeks_zero: "0 weeks",
+      weeks_value: function(w){ return "≈ "+w+"<small> weeks</small>"; },
+      note_reached: "You have <strong>already reached</strong> the target level. Raise the target or check your current levels.",
+      note_now: "Your current stock is <strong>enough to reach it right now</strong>.",
+      note_noweekly: "Enter your weekly gain to calculate how many weeks it will take.",
+      note_weeks: function(weekly, remain, weeks, months){
+        return "At <strong>"+weekly+" parts</strong> per week, the remaining "+remain+" parts take <strong>about "+weeks+" weeks (about "+months+" months)</strong>. Events and packs can pull this forward.";
+      },
+      path_empty: function(t){ return "Your Watchtower is already at or above the target (i"+t+"). The breakdown shows only what the other buildings still need."; },
+      step_wt: "Watchtower",
+      jump_tag: "Big-jump step",
+      line_guild: function(from, need, cost){ return "First raise the Guild "+from+" → i"+need+" (+"+cost+" parts)"; },
+      line_camp: function(name, sub, from, need, cost, jump){
+        return "First raise "+name+" ("+sub+") "+from+" → i"+need+" (+"+cost+" parts)"+(jump ? " — paying for "+jump+" levels at once" : "");
+      },
+      line_camp_ok0: function(name){ return name+" is fine at Lv.30"; },
+      line_camp_ok: function(name, need){ return name+" is already i"+need+" or higher"; },
+      line_wt: function(from, n, cost){ return "Raise the Watchtower "+from+" → i"+n+" (+"+cost+" parts)"; },
+      step_cost_unit: "parts / this step",
+      extra_title: "Bring-along (optional)",
+      extra_line: function(name, sub, from, to, cost){ return name+" ("+sub+") "+from+" → i"+to+" (+"+cost+" parts)"; },
+      extra_note: "Not part of the minimum requirements — pay this only if you want to push your main camp.",
+      extra_cost_unit: "parts / extra"
+    },
+    ko: {
+      doc_title: "정밀 부품 계산기",
+      nav_to_schedule: "동시 획득 스케줄로",
+      nav_to_schedule_sub: "대결 × 군비 동시 획득 창 확인하기",
+      h1: "정밀 부품<br><span>계산기</span>",
+      lead: "감시탑·길드·3개 캠프의 현재 레벨을 입력하면 <strong>목표 감시탑 레벨까지 필요한 정밀 부품</strong>을 계산합니다. 최소 조건 경로, 보유량을 뺀 잔여량, 도달까지 몇 주가 걸리는지까지 한 번에 보여줍니다.",
+      p1_title: "현재 레벨",
+      p1_sub: "5개 건물의 현재 산업 레벨입니다. 0은 'Lv.30(아직 산업화하지 않음)'입니다.",
+      f_wt: "감시탑",
+      f_guild: "길드",
+      camp_fighter: "Fighter 캠프",
+      camp_shooter: "Shooter 캠프",
+      camp_rider: "Rider 캠프",
+      a_wt: "감시탑 현재 레벨",
+      a_guild: "길드 현재 레벨",
+      a_blast: "Blastproof Hall 현재 레벨",
+      a_fire: "Firearms Vault 현재 레벨",
+      a_motor: "Motor Workshop 현재 레벨",
+      a_target: "목표 감시탑 레벨",
+      a_plus_blast: "Blastproof Hall도 함께 올리기",
+      a_plus_fire: "Firearms Vault도 함께 올리기",
+      a_plus_motor: "Motor Workshop도 함께 올리기",
+      p2_title: "목표와 보유량",
+      p2_sub: "어디까지 올릴지, 지금 몇 개를 갖고 있는지, 주에 몇 개씩 늘어나는지 입력하세요.",
+      f_target: "목표 감시탑 레벨",
+      f_owned: "보유 정밀 부품",
+      f_weekly: "주당 획득량",
+      ph_weekly: "예: 462",
+      p3_title: "함께 올릴 캠프",
+      p3_sub: "최소 조건보다 위까지 감시탑과 함께 올리고 싶은 캠프가 있으면 체크하세요. 체크한 캠프는 목표 감시탑 레벨까지 올립니다.",
+      reset: "입력 초기화",
+      result_title: "계산 결과",
+      sum_total: "필요 총합",
+      sum_owned: "보유",
+      sum_remain: "남은 필요량",
+      sum_weeks: "도달까지",
+      prog_label: "보유량으로 충당되는 비율",
+      p4_title: "건물별 내역",
+      p4_sub: "'필요한 도달 레벨'은 최소 조건입니다. 함께 올리기를 선택한 캠프는 목표 레벨까지 끌어올렸습니다.",
+      th_building: "건물",
+      th_fromto: "현재 → 도달",
+      th_needed: "필요량",
+      path_title: "레벨별 경로",
+      path_intro: "감시탑을 1레벨 올릴 때마다 먼저 충족해야 할 조건(길드와 지정 캠프)도 함께 표시합니다. 캠프는 자기 차례가 오면 <strong style=\"color:var(--amber2)\">최대 3레벨분을 한 번에 지불</strong>하게 되므로, 그 단계를 눈에 띄게 표시했습니다.",
+      cost_summary: "레벨별 비용표 보기(1레벨분 정밀 부품 수)",
+      ct_level: "올리는 레벨",
+      ct_camp: "각 캠프 공통",
+      cost_note: "비용은 '5노치 합계로 1레벨분' 수치입니다. 현재 레벨 0(Lv.30)에서 i1로 올릴 경우 그 건물의 'i1' 값을 지불합니다. 캠프 3종은 같은 레벨이면 같은 비용입니다.",
+      rot_summary: "전제 조건 로테이션",
+      rot_intro: "감시탑을 레벨 N으로 올리려면 길드가 i(N−1) 이상, 그리고 아래 표의 지정 캠프가 지정 레벨 이상이어야 합니다.",
+      rot_guild: "길드 조건",
+      rot_camp: "캠프 조건",
+      rot_none: "불필요",
+      rot_r1: "Blastproof Hall — Lv.30으로 가능",
+      rot_g1: "i1 이상", rot_g2: "i2 이상", rot_g3: "i3 이상", rot_g4: "i4 이상", rot_g5: "i5 이상",
+      rot_g6: "i6 이상", rot_g7: "i7 이상", rot_g8: "i8 이상", rot_g9: "i9 이상",
+      rot_check: "검산: 전부 Lv.30에서 최소 조건만으로 진행하면 i8까지 24,350개 / i9까지 28,950개 / i10까지 34,400개. 감시탑 단독으로 i10까지 15,800개, 길드 i9까지 3,450개, 캠프 3개 합계(최소 조건) 15,150개.",
+      foot: "비공식 도구입니다.<br>입력값은 이 페이지 안에서만 계산되며 어디에도 전송되지 않습니다.",
+      unit_small: " 개",
+      opt_target: function(v){ return "i"+v+" 목표"; },
+      opt_zero: "Lv.30 (0)",
+      cost_raise: function(v){ return "<strong>i"+v+"</strong>으로 올리기"; },
+      b_wt_sub: "Watchtower",
+      b_guild_sub: "Guild",
+      badge_plus: "함께 올리기",
+      badge_min: "최소 조건",
+      badge_done: "조건 충족",
+      total_row: "합계",
+      plus_note_default: "최소 조건보다 위까지 올리기",
+      plus_note_capped: function(t){ return "이 목표에서는 최소 조건이 이미 i"+t+" 상당입니다"; },
+      plus_note: function(mn, t, extra){
+        return "최소 i"+mn+" → i"+t+"까지. 추가분은 최대 <span class='extra'>+"+extra+"개</span>(현재 레벨에 따라 변동)";
+      },
+      weeks_reached: "도달 완료",
+      weeks_zero: "0주",
+      weeks_value: function(w){ return "약 "+w+"<small> 주</small>"; },
+      note_reached: "목표 레벨에 <strong>이미 도달했습니다</strong>. 목표를 올리거나 현재 레벨을 확인하세요.",
+      note_now: "보유량만으로 <strong>지금 바로 도달할 수 있습니다</strong>.",
+      note_noweekly: "주당 획득량을 입력하면 도달까지의 주 수를 계산합니다.",
+      note_weeks: function(weekly, remain, weeks, months){
+        return "주 <strong>"+weekly+"개</strong> 페이스라면 남은 "+remain+"개로 <strong>약 "+weeks+"주(약 "+months+"개월)</strong> 걸립니다. 이벤트나 팩으로 획득량이 늘면 앞당길 수 있습니다.";
+      },
+      path_empty: function(t){ return "감시탑은 이미 목표 레벨(i"+t+") 이상입니다. 아래 내역은 다른 건물의 부족분만 표시합니다."; },
+      step_wt: "감시탑",
+      jump_tag: "비용이 뛰는 단계",
+      line_guild: function(from, need, cost){ return "먼저 길드를 "+from+" → i"+need+"으로 (+"+cost+"개)"; },
+      line_camp: function(name, sub, from, need, cost, jump){
+        return "먼저 "+name+"("+sub+")를 "+from+" → i"+need+"으로 (+"+cost+"개)"+(jump ? " — "+jump+"레벨분을 한 번에 지불" : "");
+      },
+      line_camp_ok0: function(name){ return name+" — Lv.30 그대로 조건 충족"; },
+      line_camp_ok: function(name, need){ return name+" — 이미 i"+need+" 이상으로 조건 충족"; },
+      line_wt: function(from, n, cost){ return "감시탑을 "+from+" → i"+n+"으로 (+"+cost+"개)"; },
+      step_cost_unit: "개 / 이 단계",
+      extra_title: "함께 올리기 (선택)",
+      extra_line: function(name, sub, from, to, cost){ return name+"("+sub+")를 "+from+" → i"+to+"으로 (+"+cost+"개)"; },
+      extra_note: "최소 조건에는 포함되지 않습니다. 주력 캠프를 키우고 싶을 때만 지불하는 분량입니다.",
+      extra_cost_unit: "개 / 추가분"
+    }
+  };
+
+  var lang = "ja";
+  function t(key){ return I18N[lang][key]; }
+  function fmt(n){ return n.toLocaleString("ja-JP"); }
+  function lvlLabel(v){ return v===0 ? "Lv.30" : "i"+v; }
+  function sumRange(arr, from, to){
+    if(to<=from) return 0;
+    var s=0; for(var i=from+1;i<=to;i++) s+=arr[i]; return s;
+  }
+  function minCampLevels(target){
+    var m={blast:0, fire:0, motor:0};
+    for(var n=1;n<=target;n++){
+      var r=ROTATION[n];
+      if(r && r.level>m[r.camp]) m[r.camp]=r.level;
+    }
+    return m;
+  }
+
+  var $ = function(id){ return document.getElementById(id); };
+  var curEls = { wt:$("cur-wt"), guild:$("cur-guild"), blast:$("cur-blast"), fire:$("cur-fire"), motor:$("cur-motor") };
+  var targetEl = $("target-wt");
+
+  function fillSelect(el, isTarget){
+    var prev = el.value;
+    el.innerHTML="";
+    var start = isTarget ? 1 : 0;
+    for(var v=start; v<=10; v++){
+      var o=document.createElement("option");
+      o.value=v;
+      o.textContent = isTarget ? t("opt_target")(v) : (v===0 ? t("opt_zero") : "i"+v);
+      el.appendChild(o);
+    }
+    if(prev!=="" && prev!==null){
+      var pv=parseInt(prev,10);
+      if(!isNaN(pv) && pv>=start && pv<=10) el.value=prev;
+    }
+  }
+  function fillSelects(){
+    Object.keys(curEls).forEach(function(k){ fillSelect(curEls[k], false); });
+    fillSelect(targetEl, true);
+  }
+
+  function buildCostTable(){
+    var costBody=$("cost-body");
+    costBody.innerHTML="";
+    for(var lv=1; lv<=10; lv++){
+      var tr=document.createElement("tr");
+      tr.innerHTML = "<td>"+t("cost_raise")(lv)+"</td>"+
+        "<td class='num'>"+fmt(WT[lv])+"</td>"+
+        "<td class='num'>"+fmt(CAMP[lv])+"</td>"+
+        "<td class='num'>"+fmt(GUILD[lv])+"</td>";
+      costBody.appendChild(tr);
+    }
+  }
+
+  function applyStatic(){
+    document.querySelectorAll("[data-i18n]").forEach(function(el){
+      var v = t(el.getAttribute("data-i18n"));
+      if(typeof v === "string") el.textContent = v;
+    });
+    document.querySelectorAll("[data-i18n-html]").forEach(function(el){
+      var v = t(el.getAttribute("data-i18n-html"));
+      if(typeof v === "string") el.innerHTML = v;
+    });
+    document.querySelectorAll("[data-i18n-aria]").forEach(function(el){
+      var v = t(el.getAttribute("data-i18n-aria"));
+      if(typeof v === "string") el.setAttribute("aria-label", v);
+    });
+    document.querySelectorAll("[data-i18n-ph]").forEach(function(el){
+      var v = t(el.getAttribute("data-i18n-ph"));
+      if(typeof v === "string") el.setAttribute("placeholder", v);
+    });
+    document.title = t("doc_title");
+    document.documentElement.setAttribute("lang", lang === "ja" ? "ja" : (lang === "ko" ? "ko" : "en"));
+    document.querySelectorAll(".lang-switch button").forEach(function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-lang")===lang ? "true" : "false");
+    });
+    ["blast","fire","motor"].forEach(function(k){
+      $("plus-"+k+"-note").textContent = t("plus_note_default");
+    });
+  }
+
+  function setLang(next){
+    lang = next;
+    applyStatic();
+    fillSelects();
+    buildCostTable();
+    calc();
+  }
+
+  function getNum(id){
+    var v=parseInt($(id).value,10);
+    return isNaN(v)||v<0 ? 0 : v;
+  }
+
+  function calc(){
+    var cur = {
+      wt: parseInt(curEls.wt.value,10),
+      guild: parseInt(curEls.guild.value,10),
+      blast: parseInt(curEls.blast.value,10),
+      fire: parseInt(curEls.fire.value,10),
+      motor: parseInt(curEls.motor.value,10)
+    };
+    var target = parseInt(targetEl.value,10);
+    var owned = getNum("owned");
+    var weekly = getNum("weekly");
+    var plus = { blast:$("plus-blast").checked, fire:$("plus-fire").checked, motor:$("plus-motor").checked };
+
+    var mins = minCampLevels(target);
+    var req = {
+      wt: target,
+      guild: Math.max(0, target-1),
+      blast: mins.blast,
+      fire: mins.fire,
+      motor: mins.motor
+    };
+    ["blast","fire","motor"].forEach(function(k){
+      if(plus[k]) req[k]=Math.max(req[k], target);
+    });
+    // Never require below current
+    var effReq = {};
+    Object.keys(req).forEach(function(k){ effReq[k]=Math.max(req[k], cur[k]); });
+
+    var costs = {
+      wt: sumRange(WT, cur.wt, effReq.wt),
+      guild: sumRange(GUILD, cur.guild, effReq.guild),
+      blast: sumRange(CAMP, cur.blast, effReq.blast),
+      fire: sumRange(CAMP, cur.fire, effReq.fire),
+      motor: sumRange(CAMP, cur.motor, effReq.motor)
+    };
+    var total = costs.wt+costs.guild+costs.blast+costs.fire+costs.motor;
+    var remain = Math.max(0, total-owned);
+    var unit = t("unit_small");
+
+    // Plus notes (extra cost vs minimum)
+    ["blast","fire","motor"].forEach(function(k){
+      var noteEl=$("plus-"+k+"-note");
+      var extraFromMin = sumRange(CAMP, mins[k], target);
+      if(target<=mins[k]){
+        noteEl.textContent = t("plus_note_capped")(target);
+      } else {
+        noteEl.innerHTML = t("plus_note")(mins[k], target, fmt(extraFromMin));
+      }
+    });
+
+    // Summary
+    $("sum-total").innerHTML = fmt(total)+"<small>"+unit+"</small>";
+    $("sum-owned").innerHTML = fmt(owned)+"<small>"+unit+"</small>";
+    $("sum-remain").innerHTML = fmt(remain)+"<small>"+unit+"</small>";
+    var remainBox=$("remain-box");
+    remainBox.classList.toggle("done", remain===0 && total>0);
+    remainBox.classList.toggle("highlight", remain>0);
+
+    var weeksEl=$("sum-weeks"), noteEl=$("weeks-note");
+    if(total===0){
+      weeksEl.textContent=t("weeks_reached");
+      noteEl.innerHTML=t("note_reached");
+    } else if(remain===0){
+      weeksEl.textContent=t("weeks_zero");
+      noteEl.innerHTML=t("note_now");
+    } else if(weekly<=0){
+      weeksEl.textContent="—";
+      noteEl.innerHTML=t("note_noweekly");
+    } else {
+      var weeks=Math.ceil(remain/weekly);
+      var months=(weeks/4.345).toFixed(1).replace(/\.0$/,"");
+      weeksEl.innerHTML = t("weeks_value")(weeks);
+      noteEl.innerHTML = t("note_weeks")(fmt(weekly), fmt(remain), weeks, months);
+    }
+    var pct = total>0 ? Math.min(100, Math.floor(owned/total*100)) : 100;
+    $("prog-fill").style.width = pct+"%";
+    $("prog-pct").textContent = pct+"%";
+    var bar=$("prog-bar"); bar.setAttribute("aria-valuenow", pct);
+
+    // Detail table
+    var rows=[
+      {key:"wt", name:t("f_wt"), sub:t("b_wt_sub"), arr:WT, isPlus:false},
+      {key:"guild", name:t("f_guild"), sub:t("b_guild_sub"), arr:GUILD, isPlus:false},
+      {key:"blast", name:"Blastproof Hall", sub:t("camp_fighter"), arr:CAMP, isPlus:plus.blast},
+      {key:"fire", name:"Firearms Vault", sub:t("camp_shooter"), arr:CAMP, isPlus:plus.fire},
+      {key:"motor", name:"Motor Workshop", sub:t("camp_rider"), arr:CAMP, isPlus:plus.motor}
+    ];
+    var body=$("detail-body"); body.innerHTML="";
+    rows.forEach(function(r){
+      var tr=document.createElement("tr");
+      var badge="";
+      if(r.key==="blast"||r.key==="fire"||r.key==="motor"){
+        badge = r.isPlus ? "<span class='badge badge-plus'>"+t("badge_plus")+"</span>" : "<span class='badge badge-min'>"+t("badge_min")+"</span>";
+      }
+      if(costs[r.key]===0) badge += "<span class='badge badge-done'>"+t("badge_done")+"</span>";
+      var subHtml = r.sub ? "<br><span style='color:var(--muted);font-size:12px'>"+r.sub+"</span>" : "";
+      tr.innerHTML =
+        "<td><strong>"+r.name+"</strong>"+badge+subHtml+"</td>"+
+        "<td><span class='level-arrow'>"+lvlLabel(cur[r.key])+" → "+lvlLabel(effReq[r.key])+"</span></td>"+
+        "<td class='num'><strong>"+fmt(costs[r.key])+"</strong>"+unit+"</td>";
+      body.appendChild(tr);
+    });
+    var trT=document.createElement("tr"); trT.className="total";
+    trT.innerHTML="<td colspan='2'>"+t("total_row")+"</td><td class='num'>"+fmt(total)+unit+"</td>";
+    body.appendChild(trT);
+
+    buildPath(cur, target, plus, mins, effReq);
+  }
+
+  function buildPath(cur, target, plus, mins, effReq){
+    var wrap=$("path"); wrap.innerHTML="";
+    if(target<=cur.wt){
+      var d=document.createElement("div"); d.className="empty";
+      d.textContent=t("path_empty")(target);
+      wrap.appendChild(d);
+      // Still show bring-along final step if any
+      appendPlusStep(wrap, cur, target, plus, mins, effReq, true);
+      return;
+    }
+    var sim={ guild:cur.guild, blast:cur.blast, fire:cur.fire, motor:cur.motor };
+    for(var n=cur.wt+1; n<=target; n++){
+      var lines=[];
+      var stepCost=0;
+      var isJump=false;
+
+      // Guild prerequisite
+      var gNeed=Math.max(0,n-1);
+      if(gNeed>sim.guild){
+        var gCost=sumRange(GUILD, sim.guild, gNeed);
+        lines.push(t("line_guild")(lvlLabel(sim.guild), gNeed, fmt(gCost)));
+        stepCost+=gCost; sim.guild=gNeed;
+      }
+      // Camp prerequisite
+      var rot=ROTATION[n];
+      if(rot){
+        var cNeed=rot.level, ck=rot.camp;
+        if(cNeed>sim[ck]){
+          var jumpLv=cNeed-sim[ck];
+          var cCost=sumRange(CAMP, sim[ck], cNeed);
+          lines.push(t("line_camp")(CAMP_NAMES[ck], CAMP_SUB[ck], lvlLabel(sim[ck]), cNeed, fmt(cCost), jumpLv>=2 ? jumpLv : 0));
+          stepCost+=cCost;
+          if(jumpLv>=2) isJump=true;
+          sim[ck]=cNeed;
+        } else if(cNeed===0){
+          lines.push(t("line_camp_ok0")(CAMP_NAMES[ck]));
+        } else {
+          lines.push(t("line_camp_ok")(CAMP_NAMES[ck], cNeed));
+        }
+      }
+      var wtCost=WT[n];
+      stepCost+=wtCost;
+      var fromLabel = (n-1===0) ? "Lv.30" : "i"+(n-1);
+      lines.push(t("line_wt")(fromLabel, n, fmt(wtCost), n>=9));
+
+      var div=document.createElement("div");
+      div.className="step"+(isJump?" jump":"");
+      div.innerHTML =
+        "<div class='step-no'>STEP<span>"+n+"</span></div>"+
+        "<div><h3>"+t("step_wt")+" i"+n+(isJump?"<span class='jump-tag'>"+t("jump_tag")+"</span>":"")+"</h3>"+
+        lines.map(function(tx){return "<p>"+tx+"</p>";}).join("")+"</div>"+
+        "<div class='step-cost'>"+fmt(stepCost)+"<small>"+t("step_cost_unit")+"</small></div>";
+      wrap.appendChild(div);
+    }
+    appendPlusStep(wrap, cur, target, plus, mins, effReq, false, sim);
+  }
+
+  function appendPlusStep(wrap, cur, target, plus, mins, effReq, only){
+    var extras=[];
+    var extraTotal=0;
+    ["blast","fire","motor"].forEach(function(k){
+      if(!plus[k]) return;
+      // Cost beyond the minimum-condition level (or beyond current if current > min)
+      var base=Math.max(cur[k], mins[k]);
+      // If path simulation already raised it to min, base is that; use effReq as final
+      if(effReq[k]>base){
+        var c=sumRange(CAMP, base, effReq[k]);
+        extras.push(t("extra_line")(CAMP_NAMES[k], CAMP_SUB[k], lvlLabel(base), effReq[k], fmt(c)));
+        extraTotal+=c;
+      }
+    });
+    if(!extras.length) return;
+    var div=document.createElement("div");
+    div.className="step final";
+    div.innerHTML =
+      "<div class='step-no'>EXTRA<span>＋</span></div>"+
+      "<div><h3>"+t("extra_title")+"</h3>"+
+      extras.map(function(tx){return "<p>"+tx+"</p>";}).join("")+
+      "<p>"+t("extra_note")+"</p></div>"+
+      "<div class='step-cost'>"+fmt(extraTotal)+"<small>"+t("extra_cost_unit")+"</small></div>";
+    wrap.appendChild(div);
+  }
+
+  // Events
+  var inputs=[curEls.wt,curEls.guild,curEls.blast,curEls.fire,curEls.motor,targetEl,$("owned"),$("weekly"),$("plus-blast"),$("plus-fire"),$("plus-motor")];
+  inputs.forEach(function(el){
+    el.addEventListener("change", calc);
+    el.addEventListener("input", calc);
+  });
+  $("reset").addEventListener("click", function(){
+    Object.keys(curEls).forEach(function(k){ curEls[k].value="0"; });
+    targetEl.value="10";
+    $("owned").value="0"; $("weekly").value="462";
+    $("plus-blast").checked=false; $("plus-fire").checked=false; $("plus-motor").checked=false;
+    calc();
+  });
+  document.querySelectorAll(".lang-switch button").forEach(function(b){
+    b.addEventListener("click", function(){ setLang(b.getAttribute("data-lang")); });
+  });
+
+  // Init (defaults: all Lv.30, target i10)
+  fillSelects();
+  Object.keys(curEls).forEach(function(k){ curEls[k].value="0"; });
+  targetEl.value="10";
+  buildCostTable();
+  calc();
+})();
+</script>
+</body>
+</html>
