@@ -42,12 +42,6 @@
   .langbar button + button{ border-left:1px solid var(--border); }
   .langbar button[aria-pressed="true"]{ background:var(--accent); color:#fff; }
 
-  .stats{ display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin-top:.75rem; }
-  @media (min-width:640px){ .stats{ grid-template-columns:repeat(4,1fr); } }
-  .stat{ border:1px solid var(--border); background:var(--surface); border-radius:var(--radius); padding:.625rem .75rem; }
-  .stat .k{ font-size:.75rem; color:var(--dim); margin:0; }
-  .stat .v{ font-size:1.25rem; font-weight:800; margin:.125rem 0 0; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .stat .n{ font-size:.75rem; color:var(--dim); margin:0; font-variant-numeric:tabular-nums; }
   .datanote{ margin:.5rem 0 0; font-size:.75rem; color:var(--dim); }
 
   .navlinks{ display:flex; flex-direction:column; gap:.5rem; margin-top:.75rem; }
@@ -161,15 +155,7 @@
     </div>
   </div>
 
-  <section aria-label="Stats">
-    <div class="stats">
-      <div class="stat"><p class="k" data-i18n="totalCp">総戦力</p><p class="v" id="statTotal">—</p><p class="n" id="statTotalFull">—</p></div>
-      <div class="stat"><p class="k" data-i18n="members">メンバー</p><p class="v" id="statCount">—</p><p class="n" id="statPlaced">—</p></div>
-      <div class="stat"><p class="k">i10</p><p class="v" id="statI10">—</p><p class="n" data-i18n="i10Note">工業レベル最高到達</p></div>
-      <div class="stat"><p class="k" data-i18n="leader">リーダー</p><p class="v" id="statLeader">—</p><p class="n" data-i18n="leaderNote">R5・州206 TKG</p></div>
-    </div>
-    <p class="datanote" data-i18n="dataNote">2026年11月17日時点の名簿・配置データ（新配置図面）</p>
-  </section>
+  <p class="datanote" data-i18n="dataNote">2026年11月17日時点の名簿・配置データ（新配置図面）</p>
 
   <nav class="navlinks" id="navLinks" aria-label="関連ツール">
     <a class="navlink" href="https://2rpmdr8sgy-alt.github.io/" target="_blank" rel="noopener noreferrer">
@@ -396,17 +382,7 @@ var selectedSlot = null;    /* empty slot no when an empty slot is selected */
 var search = "", rankFilter = "all", levelFilter = "all", sortKey = "cpDesc";
 var RANKS = ["R5","R4","R3","R2","R1"];
 
-/* ---------- header stats ---------- */
-function renderStats(){
-  var total = MEMBERS.reduce(function(a,m){ return a+m.cp; },0);
-  document.getElementById("statTotal").textContent = (total/1e9).toFixed(2) + "B";
-  document.getElementById("statTotalFull").textContent = fmtCp(total);
-  document.getElementById("statCount").textContent = MEMBERS.length;
-  document.getElementById("statPlaced").textContent = S().placed(MEMBERS.length, 0);
-  document.getElementById("statI10").textContent = MEMBERS.filter(function(m){ return m.level==="i10"; }).length;
-  var leader = MEMBERS.filter(function(m){ return m.rank==="R5"; })[0];
-  document.getElementById("statLeader").textContent = leader ? leader.name : "—";
-}
+/* ---------- header stats removed for simpler view ---------- */
 
 /* ---------- legend ---------- */
 function renderLegend(){
@@ -414,7 +390,7 @@ function renderLegend(){
   LEVEL_ORDER.forEach(function(lv){
     var n = MEMBERS.filter(function(m){ return m.level===lv; }).length;
     if(!n) return;
-    html += '<span><span class="sw" style="background:' + LEVEL_COLORS[lv] + '"></span>' + lv + '（' + n + '）</span>';
+    html += '<span><span class="sw" style="background:' + LEVEL_COLORS[lv] + '"></span>' + lv + '</span>';
   });
   html += '<span><span class="sw sw-empty"></span>' + esc(s.emptySlot) + '</span>';
   document.getElementById("legend").innerHTML = html;
@@ -427,7 +403,7 @@ function detailHTML(){
     var m = BY_NO[selectedNo];
     return '<section class="detail" aria-label="' + esc(m.name) + '">' +
       '<div class="head"><div style="min-width:0"><h2><span class="sw" style="background:' + LEVEL_COLORS[m.level] + '"></span><span class="nm">' + esc(m.name) + '</span></h2>' +
-      '<p class="sub">' + m.rank + '・' + esc(s.levelWith(m.level)) + (m.rank==="R5" ? esc(s.leaderSuffix) : '') + '</p></div>' +
+      '<p class="sub">' + m.rank + '・' + esc(s.levelWith(m.level)) + '</p></div>' +
       '<button type="button" class="close" data-close="1" aria-label="' + esc(s.closeDetail) + '">×</button></div>' +
       '<dl>' +
       '<div><dt>' + esc(s.cp) + '</dt><dd>' + fmtCp(m.cp) + '<span class="oku">（' + fmtOku(m.cp) + '）</span></dd></div>' +
@@ -685,7 +661,7 @@ function applyLang(){
   Array.prototype.forEach.call(document.querySelectorAll("#langBar button"), function(b){
     b.setAttribute("aria-pressed", b.getAttribute("data-lang")===lang);
   });
-  renderStats(); renderLegend(); buildRankRow(); buildLevelSelect(); drawMap(); renderRoster(); renderDetails();
+  renderLegend(); buildRankRow(); buildLevelSelect(); drawMap(); renderRoster(); renderDetails();
 }
 Array.prototype.forEach.call(document.querySelectorAll("#langBar button"), function(b){
   b.addEventListener("click", function(){ lang = b.getAttribute("data-lang"); applyLang(); });
