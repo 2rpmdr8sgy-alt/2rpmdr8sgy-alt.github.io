@@ -260,6 +260,14 @@
         <span class="cl-arrow" aria-hidden="true">→</span>
       </a>
 
+      <a class="calc-link" href="https://2rpmdr8sgy-alt.github.io/hive/">
+        <span class="cl-main">
+          <span class="cl-label" id="hiveLinkLabel">ハイブ配置ツールへ</span>
+          <span class="cl-sub" id="hiveLinkSub">TKGハイブ配置（閲覧用）を見る</span>
+        </span>
+        <span class="cl-arrow" aria-hidden="true">→</span>
+      </a>
+
       <section class="now-panel" aria-label="Current status">
         <div class="now-top">
           <div class="st-clock">
@@ -406,6 +414,8 @@
           docTitle:"Dark War 両取りスケジュール",
           calcLink:"精密部品カリキュレーターへ",
           calcLinkSub:"あと何個・何週間かかるかを計算する",
+          hiveLink:"ハイブ配置ツールへ",
+          hiveLinkSub:"TKGハイブ配置（閲覧用）を見る",
           serverTime:"サーバー時間（ST）",
           jstLabel:"日本時間",
           countLabel:"この窓の終了まで",
@@ -485,6 +495,8 @@
           docTitle:"Dark War Double-Score Schedule",
           calcLink:"Precision Parts Calculator",
           calcLinkSub:"See how many parts you still need and how many weeks it takes",
+          hiveLink:"Hive Layout Tool",
+          hiveLinkSub:"View the TKG hive layout (view-only)",
           serverTime:"Server Time (ST)",
           jstLabel:"Japan Time",
           countLabel:"Time left in this window",
@@ -564,6 +576,8 @@
           docTitle:"Dark War 동시 획득 스케줄",
           calcLink:"정밀 부품 계산기로",
           calcLinkSub:"앞으로 몇 개·몇 주가 필요한지 계산하기",
+          hiveLink:"하이브 배치 도구로",
+          hiveLinkSub:"TKG 하이브 배치(보기 전용) 확인하기",
           serverTime:"서버 시간 (ST)",
           jstLabel:"일본 시간",
           countLabel:"현재 창 종료까지",
@@ -1024,6 +1038,8 @@
         document.title = u.docTitle;
         document.getElementById("calcLinkLabel").textContent = u.calcLink;
         document.getElementById("calcLinkSub").textContent = u.calcLinkSub;
+        document.getElementById("hiveLinkLabel").textContent = u.hiveLink;
+        document.getElementById("hiveLinkSub").textContent = u.hiveLinkSub;
         document.getElementById("countLabel").textContent = u.countLabel;
         document.getElementById("duelLabel").textContent = u.duelLabel;
         document.getElementById("survLabel").textContent = u.survLabel;
