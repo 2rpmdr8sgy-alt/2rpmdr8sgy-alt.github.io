@@ -639,8 +639,8 @@ function renderRoster(){
     return '<li><button type="button" data-no="' + m.no + '" aria-current="' + (selectedNo===m.no) + '">' +
       '<span class="no">' + m.no + '</span>' +
       '<span class="main"><span class="nm"><span class="sw" style="background:' + LEVEL_COLORS[m.level] + '"></span>' + esc(m.name) + '</span>' +
-      '<span class="meta">' + m.rank + '・' + m.level + '</span><span class="coords">' + gameCoords(m) + '</span></span>' +
-      '<span class="right"><span class="cp">' + fmtOku(m.cp) + '</span><span class="slot">' + (m.free ? esc(s.freeLabel) : esc(s.slotVal(m.slot))) + '</span></span>' +
+      '<span class="meta">' + m.rank + '</span><span class="coords">' + gameCoords(m) + '</span></span>' +
+      '<span class="right"><span class="cp">' + fmtOku(m.cp) + '</span></span>' +
       '</button></li>';
   }).join("");
   Array.prototype.forEach.call(ul.querySelectorAll("button[data-no]"), function(b){
